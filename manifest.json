@@ -1,0 +1,27 @@
+{
+  "name": "涂海兰工作台",
+  "short_name": "海兰工作台",
+  "description": "涂海兰的个人工作台 - 每日计划 · 口语练习 · 单词短句 · 储钱罐",
+  "start_url": "/tuhailan/",
+  "scope": "/tuhailan/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf5ff",
+  "theme_color": "#a855f7",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "education", "finance"],
+  "lang": "zh-CN"
+}

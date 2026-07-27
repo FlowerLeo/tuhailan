@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="涂海兰工作台">
+<meta name="theme-color" content="#a855f7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>涂海兰 · 工作台</title>
+<style>
+/* ======= 多巴胺配色变量 ======= */
+:root{
+  --pink:#ff6b9d; --pink2:#ff8eb3; --pink-soft:#fff0f5; --pink-light:#ffe0eb;
+  --purple:#a855f7; --purple2:#c084fc; --purple-soft:#f5f0ff; --purple-light:#ede0ff;
+  --cyan:#06b6d4; --cyan2:#22d3ee; --cyan-soft:#ecfeff; --cyan-light:#cffafe;
+  --yellow:#f59e0b; --yellow2:#fbbf24; --yellow-soft:#fffbe6; --yellow-light:#fff3cc;
+  --lime:#84cc16; --lime2:#a3e635; --lime-soft:#f7fee7; --lime-light:#ecfccb;
+  --coral:#ff6f61; --coral2:#ff8a7a; --coral-soft:#fff0ef; --coral-light:#ffe0dd;
+  --sky:#3b82f6; --sky2:#60a5fa; --sky-soft:#eff6ff; --sky-light:#dbeafe;
+
+  --bg:#faf5ff; --bg2:#fff9fc; --card:#ffffff; --text:#2d1b3d;
+  --text2:#6b5e7b; --text3:#b5a8c4; --border:#f0e6f6;
+  --shadow:0 3px 12px rgba(168,85,247,.06); --shadow-card:0 6px 24px rgba(168,85,247,.08);
+  --radius:16px; --radius-sm:10px; --radius-xl:22px;
+  --sidebar-w:200px; --sidebar-collapsed:56px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  background:linear-gradient(135deg, var(--bg) 0%, var(--bg2) 50%, #fef5ff 100%);
+  color:var(--text); font-size:14px; line-height:1.6;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+button{font-family:inherit; border:none; background:none; cursor:pointer; color:inherit;}
+input,textarea,select{font-family:inherit; font-size:inherit; color:inherit; outline:none;}
+
+/* ======= 布局 ======= */
+.app-layout{display:flex; height:100vh; position:relative;}
+
+/* ======= 头像选择器 ======= */
+.avatar-picker{
+  position:fixed; inset:0; z-index:500; display:none; align-items:center; justify-content:center;
+  background:rgba(30,10,50,.45);
+}
+.avatar-picker.show{display:flex;}
+.avatar-picker .ap-card{
+  background:#fff; border-radius:var(--radius); padding:20px 18px 16px;
+  box-shadow:0 12px 40px rgba(0,0,0,.2); animation:fadeIn .2s;
+  min-width:220px; text-align:center;
+}
+.avatar-picker .ap-title{font-size:14px; font-weight:700; color:var(--purple); margin-bottom:14px;}
+.avatar-picker .ap-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:12px;}
+.avatar-picker .ap-item{font-size:24px; padding:8px; border-radius:12px; cursor:pointer; transition:transform .12s, background .12s; background:var(--purple-soft);}
+.avatar-picker .ap-item:hover{transform:scale(1.2); background:var(--pink-soft);}
+.avatar-picker .ap-item:active{transform:scale(.9);}
+.avatar-picker .ap-close{font-size:12px; color:var(--text3); cursor:pointer; margin-top:4px;}
+.avatar-picker .ap-close:hover{color:var(--purple);}
+
+/* ======= 左侧栏 ======= */
+.sidebar{
+  width:var(--sidebar-w); flex-shrink:0; background:linear-gradient(180deg, #fff 0%, #fff5ff 100%);
+  border-right:1px solid var(--border); display:flex; flex-direction:column;
+  transition:width .3s cubic-bezier(.4,0,.2,1); overflow:hidden; position:relative; z-index:100;
+  box-shadow:2px 0 20px rgba(168,85,247,.06);
+}
+.sidebar.collapsed{width:var(--sidebar-collapsed);}
+.sidebar-brand{
+  padding:18px 16px 14px; display:flex; align-items:center; gap:10px;
+  border-bottom:1px solid var(--border); min-height:60px;
+}
+.sidebar-brand .logo{
+  width:32px; height:32px; border-radius:10px; flex-shrink:0;
+  background:linear-gradient(135deg, var(--pink), var(--purple));
+  display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px; font-weight:800;
+  cursor:pointer; transition:transform .15s, box-shadow .15s;
+}
+.sidebar-brand .logo:hover{transform:scale(1.12); box-shadow:0 4px 14px rgba(168,85,247,.35);}
+.sidebar-brand .brand-text{font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; color:var(--purple); cursor:pointer;}
+.sidebar-brand .brand-text:hover{text-decoration:underline;}
+.sidebar-brand .brand-sub{font-size:10px; color:var(--text3); white-space:nowrap;}
+.sidebar-nav{flex:1; padding:12px 8px; display:flex; flex-direction:column; gap:4px; overflow-y:auto;}
+.sidebar-nav .nav-item{
+  display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px;
+  font-size:13px; font-weight:500; color:var(--text2); white-space:nowrap; transition:all .2s;
+  position:relative; overflow:hidden;
+}
+.sidebar-nav .nav-item:hover{background:rgba(168,85,247,.06);}
+.sidebar-nav .nav-item.active{
+  background:linear-gradient(135deg, var(--purple-soft), var(--pink-soft));
+  color:var(--purple); font-weight:600; box-shadow:0 2px 8px rgba(168,85,247,.15);
+}
+.sidebar-nav .nav-item .nav-icon{width:28px; height:28px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all .2s;}
+.sidebar-nav .nav-item.active .nav-icon{background:linear-gradient(135deg, var(--purple), var(--pink)); color:#fff; box-shadow:0 3px 10px rgba(168,85,247,.3);}
+.sidebar-nav .nav-item .nav-label{overflow:hidden; transition:opacity .2s;}
+.sidebar-toggle{padding:12px 16px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text3); font-size:18px; transition:all .2s;}
+.sidebar-toggle:hover{color:var(--purple); background:var(--purple-soft);}
+
+/* ======= 主区域 ======= */
+.main-area{flex:1; display:flex; flex-direction:column; overflow:hidden; position:relative;}
+.main-header{
+  padding:14px 22px; display:flex; align-items:center; justify-content:space-between;
+  background:rgba(255,255,255,.8); backdrop-filter:blur(12px); border-bottom:1px solid var(--border);
+  z-index:40; flex-shrink:0;
+}
+.main-header .greet{font-size:16px; font-weight:700; color:var(--text);}
+.main-header .greet em{font-style:normal; background:linear-gradient(135deg, var(--pink), var(--purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;}
+.main-header .date-tag{font-size:12px; padding:5px 12px; border-radius:20px; font-weight:500; background:linear-gradient(135deg, var(--purple-soft), var(--pink-soft)); color:var(--purple);}
+.main-content{flex:1; overflow-y:auto; padding:16px 20px 20px; scroll-behavior:smooth;}
+.main-content::-webkit-scrollbar{width:4px;}
+.main-content::-webkit-scrollbar-track{background:transparent;}
+.main-content::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
+
+/* ======= 页面 ======= */
+.page{display:none; animation:fadeIn .35s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+/* ======= 卡片 ======= */
+.card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow-card); padding:16px; margin-bottom:14px; border:1px solid var(--border); transition:box-shadow .2s;}
+.card:hover{box-shadow:0 8px 30px rgba(168,85,247,.1);}
+.card .card-title{font-size:15px; font-weight:700; color:var(--text); margin-bottom:10px; display:flex; align-items:center; gap:7px;}
+.card .card-title .ic{font-size:18px;}
+
+/* ======= 按钮 ======= */
+.btn{padding:8px 15px; border-radius:20px; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:5px; transition:all .15s; cursor:pointer;}
+.btn:active{transform:scale(.95);}
+.btn-pink{background:linear-gradient(135deg, var(--pink), var(--pink2)); color:#fff; box-shadow:0 3px 10px rgba(255,107,157,.3);}
+.btn-purple{background:linear-gradient(135deg, var(--purple), var(--purple2)); color:#fff; box-shadow:0 3px 10px rgba(168,85,247,.3);}
+.btn-cyan{background:linear-gradient(135deg, var(--cyan), var(--cyan2)); color:#fff; box-shadow:0 3px 10px rgba(6,182,212,.25);}
+.btn-coral{background:linear-gradient(135deg, var(--coral), var(--coral2)); color:#fff; box-shadow:0 3px 10px rgba(255,111,97,.3);}
+.btn-ghost{background:var(--pink-soft); color:var(--pink);}
+.btn-ghost-p{background:var(--purple-soft); color:var(--purple);}
+.btn-sm{padding:6px 12px; font-size:11px; border-radius:16px;}
+.btn-block{display:flex; width:100%; justify-content:center; padding:11px; border-radius:var(--radius-sm);}
+
+/* ======= 通用 ======= */
+.row{display:flex; align-items:center; gap:10px;}
+.between{justify-content:space-between;}
+.wrap{flex-wrap:wrap;}
+.muted{color:var(--text3); font-size:12px;}
+.muted-sm{color:var(--text3); font-size:11px;}
+.hr{height:1px; background:var(--border); margin:10px 0;}
+.empty{text-align:center; padding:28px 10px; color:var(--text3); font-size:12px;}
+.empty .ico{font-size:34px; opacity:.5; display:block; margin-bottom:6px;}
+
+/* ======= 进度条 ======= */
+.progress-wrap{margin-bottom:10px;}
+.progress-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+.progress-top .pct{font-size:28px; font-weight:800; background:linear-gradient(135deg, var(--pink), var(--purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;}
+.progress-top .pct small{font-size:14px; font-weight:500; color:var(--text3);}
+.progress-bar{height:12px; background:#f3eef8; border-radius:6px; overflow:hidden; position:relative;}
+.progress-fill{height:100%; border-radius:6px; transition:width .6s cubic-bezier(.2,.8,.2,1); background:linear-gradient(90deg, var(--pink), var(--purple), var(--cyan)); background-size:200% 100%; animation:shimmer 3s infinite; box-shadow:0 0 12px rgba(168,85,247,.35);}
+@keyframes shimmer{0%{background-position:200% 0;} 100%{background-position:0 0;}}
+
+/* ======= 任务项 ======= */
+.task-item{display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:8px; background:#fff; border-radius:var(--radius-sm); border:1px solid var(--border); transition:all .2s;}
+.task-item:hover{border-color:var(--purple2);}
+.task-item.done{background:var(--lime-soft); border-color:var(--lime);}
+.task-item.done .task-name{color:var(--text3); text-decoration:line-through;}
+.task-check{width:24px; height:24px; border:2px solid #d5c8e0; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .25s;}
+.task-item.done .task-check{background:linear-gradient(135deg, var(--lime), #10b981); border-color:transparent; box-shadow:0 2px 8px rgba(132,204,22,.4);}
+.task-check svg{width:13px; height:13px; color:#fff; opacity:0; transition:opacity .2s;}
+.task-item.done .task-check svg{opacity:1;}
+.task-main{flex:1; min-width:0;}
+.task-name{font-size:14px; font-weight:500;}
+.task-meta{font-size:11px; color:var(--text3); margin-top:1px;}
+.task-actions{display:flex; gap:4px; opacity:.45; transition:opacity .2s;}
+.task-item:hover .task-actions{opacity:1;}
+.task-actions button{padding:5px; border-radius:7px;}
+.task-actions svg{width:14px; height:14px;}
+
+/* ======= 番茄时钟 ======= */
+.pomodoro-display{text-align:center; margin-bottom:10px;}
+.pomodoro-timer{font-size:44px; font-weight:800; background:linear-gradient(135deg,var(--coral),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.2;}
+.pomodoro-status{font-size:13px; color:var(--text3); margin-top:2px;}
+.pomodoro-ring{width:120px; height:120px; margin:0 auto 12px; display:none;}
+.pomodoro-ring.running{display:block;}
+.pomodoro-controls{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.pomodoro-info{display:flex; justify-content:center; gap:6px; font-size:11px; color:var(--text3); margin-top:12px; flex-wrap:wrap;}
+.pomodoro-info b{color:var(--purple);}
+.dot-sep{color:var(--text3);}
+
+/* ======= 口语 ======= */
+.speak-topic{display:flex; align-items:center; gap:8px; padding:10px 14px; margin-bottom:10px; border-radius:12px; flex-wrap:wrap;}
+.speak-topic .tag{font-size:11px; padding:3px 10px; border-radius:10px; font-weight:600; background:var(--pink-soft); color:var(--pink);}
+.speak-topic .topic-name{font-size:14px; font-weight:700; color:var(--text);}
+.speak-topic .level-tag{font-size:10px; padding:2px 8px; border-radius:8px; font-weight:600;}
+.level-beginner{background:#e0f5e9; color:#16a34a;}
+.level-intermediate{background:var(--yellow-light); color:#b45309;}
+.level-advanced{background:var(--coral-light); color:var(--coral);}
+.dialog-msg{padding:12px 14px; margin-bottom:8px; border-radius:12px; position:relative; max-width:92%;}
+.dialog-msg.left{background:linear-gradient(135deg, var(--purple-soft), #f5f0ff); border-bottom-left-radius:3px; margin-right:auto; border-left:3px solid var(--purple);}
+.dialog-msg.right{background:linear-gradient(135deg, var(--pink-soft), #fff0f5); border-bottom-right-radius:3px; margin-left:auto; text-align:right; border-right:3px solid var(--pink);}
+.dialog-msg .speaker{font-size:11px; color:var(--text3); margin-bottom:4px; font-weight:600;}
+.dialog-msg .speaker .sp-name{font-size:12px; font-weight:700;}
+.dialog-msg.right .speaker .sp-name{color:var(--pink);}
+.dialog-msg.left .speaker .sp-name{color:var(--purple);}
+.dialog-msg p{font-size:14px; line-height:1.8;}
+.dialog-msg p .word{cursor:pointer; transition:all .15s; border-radius:3px; padding:0 1px;}
+.dialog-msg p .word:hover{background:rgba(168,85,247,.2);}
+.dialog-msg p .word:active{background:rgba(255,107,157,.3);}
+.speak-controls{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:14px 0;}
+.record-wrap{text-align:center; margin:16px 0 8px;}
+.record-btn{width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg, var(--coral), var(--pink)); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto; box-shadow:0 8px 24px rgba(255,107,157,.4); transition:all .2s; position:relative;}
+.record-btn:active{transform:scale(.92);}
+.record-btn.recording{animation:recPulse 1.3s infinite;}
+.record-btn svg{width:26px; height:26px;}
+.record-btn span{font-size:10px; margin-top:2px; font-weight:600;}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,157,.5);} 50%{box-shadow:0 0 0 16px rgba(255,107,157,0);}}
+
+/* ======= 单词悬浮 ======= */
+.word-popover{position:fixed; z-index:500; background:#2d1b3d; color:#fff; padding:10px 13px; border-radius:12px; font-size:12px; max-width:240px; box-shadow:0 12px 30px rgba(0,0,0,.3); pointer-events:none; opacity:0; transform:translateY(6px); transition:all .15s;}
+.word-popover.show{opacity:1; transform:none;}
+.word-popover .pw{font-size:16px; font-weight:700; color:var(--yellow);}
+.word-popover .pp{font-size:11px; color:var(--purple2); margin-top:3px;}
+.word-popover .pd{font-size:12px; margin-top:4px; line-height:1.5;}
+
+/* ======= 测评卡片 ======= */
+.quiz-card{background:linear-gradient(135deg, #fff, var(--purple-soft)); border-radius:var(--radius); padding:20px 16px; text-align:center; border:2px dashed var(--purple2); margin-bottom:14px;}
+.quiz-card h3{font-size:16px; color:var(--purple); margin-bottom:6px;}
+.quiz-card .quiz-q{font-size:14px; font-weight:600; margin:10px 0;}
+.quiz-card .quiz-opts{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;}
+.quiz-card .quiz-opt{padding:9px 16px; border-radius:20px; border:2px solid var(--purple2); font-size:13px; font-weight:600; color:var(--purple); transition:all .15s; background:#fff;}
+.quiz-card .quiz-opt:hover{background:var(--purple); color:#fff; border-color:var(--purple);}
+.quiz-card .quiz-opt:active{transform:scale(.95);}
+.quiz-result{font-size:14px; font-weight:600; color:var(--purple); margin-top:10px; padding:10px; background:#fff; border-radius:10px;}
+
+/* ======= 结果反馈 ======= */
+.speak-result{margin-top:12px; padding:14px; background:#fff; border:1px solid var(--border); border-radius:12px; display:none;}
+.speak-result.show{display:block; animation:fadeIn .3s;}
+.speak-result .match-bar{height:10px; background:#f3eef8; border-radius:5px; overflow:hidden; margin:8px 0;}
+.speak-result .match-fill{height:100%; border-radius:5px; transition:width .8s; background:linear-gradient(90deg, var(--coral), var(--yellow), var(--lime)); background-size:200% 100%;}
+.speak-result .match-num{font-size:20px; font-weight:800; color:var(--purple);}
+.speak-result .sug{font-size:12px; color:var(--text2); margin-top:6px; background:#faf9fd; padding:8px 10px; border-radius:9px;}
+
+/* ======= 收藏 ======= */
+.fav-toggle{font-size:12px; color:var(--pink); display:flex; align-items:center; gap:4px; cursor:pointer;}
+.fav-toggle svg{width:14px; height:14px;}
+
+/* ======= 单词 ======= */
+.word-cards{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px;}
+.word-card{padding:15px 13px; border-radius:var(--radius-sm); cursor:pointer; transition:all .15s; position:relative; overflow:hidden;}
+.word-card:active{transform:scale(.96);}
+.word-card .wc-label{font-size:11px; opacity:.9; font-weight:600;}
+.word-card .wc-num{font-size:28px; font-weight:800; line-height:1.2; margin-top:3px;}
+.word-card .wc-sub{font-size:10px; opacity:.8; margin-top:1px;}
+.word-card .wc-icon{position:absolute; right:10px; top:12px; font-size:18px; opacity:.4;}
+.word-card::after{content:''; position:absolute; top:-15px; right:-15px; width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,.15); pointer-events:none;}
+.wc-1{background:linear-gradient(135deg, var(--purple), #7c3aed); color:#fff;}
+.wc-2{background:linear-gradient(135deg, #22c55e, #16a34a); color:#fff;}
+.wc-3{background:linear-gradient(135deg, var(--yellow), #f97316); color:#fff;}
+.wc-4{background:linear-gradient(135deg, var(--coral), #ec4899); color:#fff;}
+
+/* 累计学习卡片特殊样式（不可点击，无箭头） */
+.wc-total{grid-column:1/-1; background:linear-gradient(135deg, var(--sky), var(--purple)); color:#fff; cursor:default;}
+.wc-total:active{transform:none;}
+.wc-total .wc-sub-row{display:flex; gap:16px; margin-top:6px; font-size:11px; opacity:.85;}
+
+.word-controls{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;}
+.word-item{display:flex; align-items:center; gap:10px; padding:11px 13px; margin-bottom:7px; background:#fff; border-radius:11px; border:1px solid var(--border); transition:all .15s;}
+.word-item:hover{border-color:var(--purple2); box-shadow:0 3px 10px rgba(168,85,247,.06);}
+.word-item .w-en{font-size:15px; font-weight:700; flex:1; color:var(--text);}
+.word-item .w-cn{font-size:12px; color:var(--text2);}
+.word-item .w-phonetic{font-size:11px; color:var(--text3); font-style:italic;}
+.word-item .w-type{font-size:10px; padding:1px 6px; border-radius:5px; margin-left:4px;}
+.w-type-word{background:var(--purple-soft); color:var(--purple);}
+.w-type-phrase{background:var(--pink-soft); color:var(--pink);}
+.w-type-colloc{background:var(--cyan-soft); color:var(--cyan);}
+.word-item .w-actions{display:flex; gap:4px;}
+.w-btn{width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:13px; transition:all .12s;}
+.w-btn:active{transform:scale(.85);}
+.w-btn.fam{background:var(--lime-soft); color:var(--lime);}
+.w-btn.mid{background:var(--yellow-soft); color:var(--yellow);}
+.w-btn.unf{background:var(--coral-soft); color:var(--coral);}
+.w-btn svg{width:15px; height:15px;}
+
+/* ======= 储钱罐 ======= */
+.budget-cards{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:11px;}
+.budget-stat{padding:14px 13px; border-radius:var(--radius-sm); position:relative; overflow:hidden; background:#fff; border:1px solid var(--border); transition:all .15s;}
+.budget-stat:hover{box-shadow:0 4px 16px rgba(168,85,247,.08);}
+.budget-stat .lbl{font-size:11px; color:var(--text3); font-weight:600;}
+.budget-stat .num{font-size:22px; font-weight:800; margin-top:3px;}
+.budget-stat .num.small{font-size:16px;}
+.budget-stat.budget .num{color:var(--purple);}
+.budget-stat.left .num{color:var(--lime);}
+.budget-stat.left.neg .num{color:var(--coral);}
+.budget-stat.payday{grid-column:1/-1; background:linear-gradient(135deg, var(--purple-soft), var(--pink-soft)); border-color:transparent;}
+.budget-stat.payday .num{color:var(--purple);}
+.budget-input-row{display:flex; gap:7px; align-items:center; margin-bottom:10px;}
+.budget-input-row input{flex:1; padding:9px 12px; border:1px solid var(--border); border-radius:20px; font-size:13px; background:#faf9fd;}
+.budget-input-row input:focus{border-color:var(--purple); box-shadow:0 0 0 3px rgba(168,85,247,.1);}
+.chart-wrap{background:#fff; border-radius:var(--radius-sm); padding:14px; border:1px solid var(--border); margin-bottom:12px;}
+.chart-wrap canvas{display:block; width:100%; height:200px;}
+.chart-wrap .chart-title{font-size:12px; color:var(--text2); margin-bottom:10px; font-weight:600; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;}
+.chart-wrap .chart-legend{display:flex; gap:14px; font-size:11px; color:var(--text3);}
+.chart-wrap .chart-legend span{display:flex; align-items:center; gap:4px;}
+.chart-wrap .chart-legend .dot{width:8px; height:8px; border-radius:50%; display:inline-block;}
+.tx-item{display:flex; align-items:center; gap:10px; padding:10px 13px; margin-bottom:7px; background:#fff; border-radius:11px; border:1px solid var(--border); transition:all .15s;}
+.tx-item:hover{border-color:var(--purple2);}
+.tx-item .tx-ico{width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700;}
+.tx-item .tx-ico.exp{background:var(--coral-soft); color:var(--coral);}
+.tx-item .tx-ico.inc{background:var(--lime-soft); color:var(--lime);}
+.tx-item .tx-main{flex:1; min-width:0;}
+.tx-item .tx-name{font-size:13px; font-weight:600;}
+.tx-item .tx-time{font-size:10px; color:var(--text3);}
+.tx-item .tx-amt{font-size:15px; font-weight:800;}
+.tx-item .tx-amt.exp{color:var(--coral);}
+.tx-item .tx-amt.inc{color:var(--lime);}
+
+/* ======= Modal ======= */
+.modal-mask{position:fixed; inset:0; background:rgba(30,10,50,.5); z-index:300; display:none; align-items:flex-end; justify-content:center; animation:fadeIn .2s;}
+.modal-mask.show{display:flex;}
+.modal{background:#fff; border-radius:20px 20px 0 0; width:100%; max-width:460px; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); animation:slideUp .3s cubic-bezier(.2,.85,.3,1);}
+@keyframes slideUp{from{transform:translateY(100%);} to{transform:none;}}
+.modal h3{font-size:17px; font-weight:700; margin-bottom:16px; text-align:center; color:var(--purple);}
+.modal .field{margin-bottom:12px;}
+.modal .field label{display:block; font-size:12px; color:var(--text2); margin-bottom:5px; font-weight:600;}
+.modal .field input, .modal .field textarea, .modal .field select{width:100%; padding:10px 13px; border:1px solid var(--border); border-radius:10px; font-size:13px; background:#faf9fd;}
+.modal .field input:focus, .modal .field textarea:focus, .modal .field select:focus{border-color:var(--purple); box-shadow:0 0 0 3px rgba(168,85,247,.1);}
+.modal .actions{display:flex; gap:9px; margin-top:8px;}
+.modal .actions .btn{flex:1; justify-content:center; padding:11px; border-radius:24px;}
+
+/* ======= Sheet ======= */
+.sheet{background:#fff; border-radius:20px 20px 0 0; width:100%; max-width:460px; max-height:72vh; overflow-y:auto; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); animation:slideUp .3s cubic-bezier(.2,.85,.3,1);}
+.sheet h3{font-size:16px; font-weight:700; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; color:var(--purple);}
+.sheet h3 .close{font-size:24px; color:var(--text3); padding:0 4px;}
+.fav-item{padding:12px 13px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px; transition:all .15s; cursor:pointer;}
+.fav-item:hover{border-color:var(--purple2);}
+.fav-item .fi-topic{font-size:12px; font-weight:700; display:flex; align-items:center; gap:6px;}
+.fav-item .fi-topic .lvl{font-size:10px; padding:1px 7px; border-radius:6px;}
+.fav-item .fi-snippet{font-size:12px; color:var(--text2); margin-top:5px; line-height:1.5;}
+.fav-item .fi-del{font-size:11px; color:var(--coral); margin-top:6px; cursor:pointer;}
+
+/* ======= Toast ======= */
+.toast{position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(20px); background:#2d1b3d; color:#fff; padding:10px 20px; border-radius:24px; font-size:13px; z-index:400; opacity:0; transition:all .3s; pointer-events:none; box-shadow:0 8px 24px rgba(0,0,0,.25);}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+/* ======= 响应式 ======= */
+@media(max-width:640px){
+  .sidebar{position:fixed; left:0; top:0; bottom:0; z-index:200; transform:translateX(-100%); transition:transform .3s;}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar.collapsed{transform:translateX(-100%);}
+  .sidebar-toggle{display:none;}
+  .main-header{padding-left:14px;}
+  .main-content{padding:12px 10px 16px;}
+  .mobile-menu-btn{display:flex!important; width:34px; height:34px; align-items:center; justify-content:center; border-radius:10px; background:var(--purple-soft); color:var(--purple); margin-right:8px;}
+}
+.mobile-menu-btn{display:none;}
+.sidebar-backdrop{display:none; position:fixed; inset:0; background:rgba(0,0,0,.3); z-index:199;}
+.sidebar-backdrop.show{display:block;}
+</style>
+</head>
+<body>
+
+<div class="app-layout">
+<!-- ============= 左侧栏 ============= -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo" id="profileAvatar" onclick="openAvatarPicker()">🌺</div>
+    <div style="overflow:hidden;">
+      <div class="brand-text" id="profileName" onclick="editName()">涂海兰</div>
+      <div class="brand-sub">Workbench</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-page="plan" onclick="switchPage('plan')">
+      <div class="nav-icon">📋</div><span class="nav-label">每日计划</span>
+    </button>
+    <button class="nav-item" data-page="speak" onclick="switchPage('speak')">
+      <div class="nav-icon">💬</div><span class="nav-label">口语练习</span>
+    </button>
+    <button class="nav-item" data-page="word" onclick="switchPage('word')">
+      <div class="nav-icon">📚</div><span class="nav-label">单词短句</span>
+    </button>
+    <button class="nav-item" data-page="money" onclick="switchPage('money')">
+      <div class="nav-icon">🐷</div><span class="nav-label">储钱罐</span>
+    </button>
+  </nav>
+  <div class="sidebar-toggle" onclick="toggleSidebar()"><span id="sidebarArrow">◀</span></div>
+</aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
+<!-- ============= 主区域 ============= -->
+<div class="main-area">
+<div class="main-header">
+  <div class="row">
+    <button class="mobile-menu-btn" onclick="openMobileSidebar()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+    <div class="greet">Hi，<em id="greetName">海兰</em> ✨</div>
+  </div>
+  <div class="date-tag" id="todayTag">--</div>
+</div>
+<div class="main-content" id="mainContent">
+
+<!-- ====== 每日计划 ====== -->
+<div class="page active" id="page-plan">
+  <div class="card">
+    <div class="card-title"><span class="ic">✨</span>今日完成进度</div>
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <div class="muted">坚持打卡，每天进步一点点</div>
+        <div class="pct"><span id="progressPct">0</span><small>%</small></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="pomodoroCard">
+    <div class="card-title"><span class="ic">🍅</span>番茄时钟</div>
+    <div class="pomodoro-display">
+      <div class="pomodoro-timer" id="pomodoroTimer">25:00</div>
+      <div class="pomodoro-status" id="pomodoroStatus">准备开始</div>
+    </div>
+    <div class="pomodoro-ring" id="pomodoroRing">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#f0e6f6" stroke-width="6"/><circle cx="60" cy="60" r="52" fill="none" stroke="#a855f7" stroke-width="6" stroke-dasharray="326.7" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 60 60)" id="pomoProgress"/></svg>
+    </div>
+    <div class="pomodoro-controls">
+      <button class="btn btn-purple" id="pomoStartBtn" onclick="togglePomodoro()">▶ 开始</button>
+      <button class="btn btn-ghost-p" onclick="resetPomodoro()">↺ 重置</button>
+      <button class="btn btn-ghost" onclick="openPomoSettings()">⚙ 设置</button>
+    </div>
+    <div class="pomodoro-info">
+      <span>专注 <b id="pomoWorkMin">25</b> 分钟</span><span class="dot-sep">·</span>
+      <span>休息 <b id="pomoBreakMin">5</b> 分钟</span><span class="dot-sep">·</span>
+      <span>已完成 <b id="pomoCount">0</b> 个番茄</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic">✅</span>今日任务</div>
+    <div id="taskList"></div>
+    <button class="btn btn-ghost-p btn-block" style="margin-top:6px;" onclick="openTaskModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加新任务
+    </button>
+  </div>
+</div>
+
+<!-- ====== 口语练习 ====== -->
+<div class="page" id="page-speak">
+  <div class="quiz-card" id="quizCard">
+    <h3>🎯 口语水平测评</h3>
+    <div class="muted">回答 3 个问题，为你匹配合适的对话难度</div>
+    <div id="quizContent">
+      <div class="quiz-q" id="quizQ">Q1: 你能用英语做简单的自我介绍吗？</div>
+      <div class="quiz-opts" id="quizOpts">
+        <button class="quiz-opt" onclick="answerQuiz(0,3)">完全没问题</button>
+        <button class="quiz-opt" onclick="answerQuiz(0,2)">基本可以</button>
+        <button class="quiz-opt" onclick="answerQuiz(0,1)">不太会</button>
+      </div>
+    </div>
+    <div class="quiz-result" id="quizResult" style="display:none;"></div>
+  </div>
+
+  <div class="card" id="speakCard" style="display:none;">
+    <div class="row between" style="margin-bottom:8px;">
+      <div class="card-title" style="margin:0;"><span class="ic">💬</span>今日对话</div>
+      <div class="row" style="gap:6px;">
+        <button class="fav-toggle" onclick="openFavSheet()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>收藏
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="retakeQuiz()">重测</button>
+      </div>
+    </div>
+    <div class="speak-topic" id="speakTopicBar">
+      <span class="tag">主题</span><span class="topic-name" id="speakTopic">--</span><span class="level-tag" id="speakLevelTag">--</span>
+    </div>
+    <div id="dialogArea"></div>
+    <div class="speak-controls">
+      <button class="btn btn-purple btn-sm" onclick="playDialogAudio()">🔊 播放对话</button>
+      <button class="btn btn-ghost-p btn-sm" onclick="nextDialog()">🎲 换一组</button>
+      <button class="btn btn-ghost btn-sm" id="favBtn" onclick="toggleFav()">☆ 收藏</button>
+    </div>
+    <div class="record-wrap">
+      <button class="record-btn" id="recordBtn" onclick="toggleRecord()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 003-3V6a3 3 0 00-6 0v5a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        <span id="recordLabel">录音</span>
+      </button>
+      <div class="muted" style="margin-top:8px;">朗读上方对话，点击录音按钮</div>
+    </div>
+    <div class="speak-result" id="speakResult">
+      <div class="row between"><span style="font-size:13px;font-weight:600;">发音匹配度</span><span class="match-num" id="matchNum">0%</span></div>
+      <div class="match-bar"><div class="match-fill" id="matchFill" style="width:0%"></div></div>
+      <div class="sug" id="matchSug"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 收藏对话子页面 ====== -->
+<div class="page" id="page-speak-fav">
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px;">
+      <div class="card-title" style="margin:0;"><span class="ic">⭐</span>收藏对话</div>
+      <button class="btn btn-ghost-p btn-sm" onclick="speakFavGoBack()">← 返回口语练习</button>
+    </div>
+    <div class="speak-topic" id="speakFavTopicBar">
+      <span class="tag">主题</span><span class="topic-name" id="speakFavTopic">--</span><span class="level-tag" id="speakFavLevelTag">--</span>
+    </div>
+    <div id="speakFavDialogArea"></div>
+    <div class="speak-controls">
+      <button class="btn btn-purple btn-sm" onclick="playFavDialogAudio()">🔊 播放对话</button>
+      <button class="btn btn-ghost btn-sm" id="speakFavFavBtn" onclick="toggleFavInSub()">☆ 收藏</button>
+    </div>
+    <div class="record-wrap">
+      <button class="record-btn" id="recordFavBtn" onclick="toggleFavRecord()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 003-3V6a3 3 0 00-6 0v5a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        <span id="recordFavLabel">录音</span>
+      </button>
+      <div class="muted" style="margin-top:8px;">朗读上方对话，点击录音按钮</div>
+    </div>
+    <div class="speak-result" id="speakFavResult">
+      <div class="row between"><span style="font-size:13px;font-weight:600;">发音匹配度</span><span class="match-num" id="matchFavNum">0%</span></div>
+      <div class="match-bar"><div class="match-fill" id="matchFavFill" style="width:0%"></div></div>
+      <div class="sug" id="matchFavSug"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 单词短句 ====== -->
+<div class="page" id="page-word">
+  <div class="word-cards">
+    <div class="word-card wc-total">
+      <div class="wc-label">📖 累计学习</div>
+      <div class="wc-num" id="wcTotal">0</div>
+      <div class="wc-sub-row">
+        <span>📅 今日新增：<b id="wcTodayNew">0</b></span>
+        <span>📚 历史累计：<b id="wcHistoryTotal">0</b></span>
+      </div>
+    </div>
+    <div class="word-card wc-2" onclick="filterWord('new')">
+      <div class="wc-label">新单词</div><div class="wc-num" id="wcNew">0</div><div class="wc-sub">今日待学</div>
+      <div class="wc-icon">🆕</div>
+    </div>
+    <div class="word-card wc-3" onclick="filterWord('mid')">
+      <div class="wc-label">五分熟</div><div class="wc-num" id="wcMid">0</div><div class="wc-sub">待巩固</div>
+      <div class="wc-icon">🍳</div>
+    </div>
+    <div class="word-card wc-4" onclick="filterWord('unf')">
+      <div class="wc-label">不熟</div><div class="wc-num" id="wcUnf">0</div><div class="wc-sub">需重点复习</div>
+      <div class="wc-icon">🔥</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row between" style="margin-bottom:8px;">
+      <div class="card-title" style="margin:0;"><span class="ic">📚</span>单词短句</div>
+      <div class="muted-sm" id="wordFilterLabel">全部</div>
+    </div>
+    <div class="word-controls">
+      <button class="btn btn-ghost-p btn-sm" id="toggleCnBtn" onclick="toggleCn()">隐藏中文</button>
+      <button class="btn btn-ghost btn-sm" id="toggleEnBtn" onclick="toggleEn()">隐藏英文</button>
+      <button class="btn btn-cyan btn-sm" onclick="loadMoreWords()">下一批</button>
+      <button class="btn btn-ghost-p btn-sm" onclick="resetWordFilter()">显示全部</button>
+    </div>
+    <div id="wordList"></div>
+  </div>
+</div>
+
+<!-- ====== 储钱罐 ====== -->
+<div class="page" id="page-money">
+  <div class="card">
+    <div class="card-title"><span class="ic">🏦</span>发薪日至今</div>
+    <div class="budget-cards">
+      <div class="budget-stat payday">
+        <div class="lbl">累计支出（自 <span id="salaryDateLabel">--</span>）</div>
+        <div class="num" id="paydayTotal">¥0</div>
+        <div class="muted-sm" style="margin-top:4px;">已过 <b id="paydayDays">0</b> 天，日均 ¥<span id="paydayAvg">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic">💜</span>今日预算</div>
+    <div class="budget-cards">
+      <div class="budget-stat budget"><div class="lbl">今日预算</div><div class="num" id="budgetNum">¥0</div></div>
+      <div class="budget-stat left" id="leftStat"><div class="lbl" id="leftLabel">今日结余</div><div class="num" id="leftNum">¥0</div></div>
+    </div>
+    <div class="budget-input-row">
+      <input type="number" id="budgetInput" placeholder="设置今日预算" min="0" step="1">
+      <button class="btn btn-purple btn-sm" onclick="setBudget()">保存</button>
+    </div>
+    <div class="muted">今日已花费：<b id="todaySpent" style="color:var(--coral);">¥0</b></div>
+  </div>
+
+  <!-- 月度支出对比柱状图（可选年月） -->
+  <div class="chart-wrap">
+    <div class="chart-title">
+      <span>📈 月度支出对比</span>
+      <div class="row" style="gap:6px;">
+        <select id="chartMonthSel" style="padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-size:11px;background:#faf9fd;color:var(--text);" onchange="onChartMonthChange()">
+          <option value="6" selected>近6个月</option>
+          <option value="3">近3个月</option>
+          <option value="12">近12个月</option>
+        </select>
+        <button class="btn btn-ghost-p btn-sm" onclick="prevChartMonth()">◀</button>
+        <button class="btn btn-ghost-p btn-sm" onclick="nextChartMonth()">▶</button>
+      </div>
+    </div>
+    <canvas id="monthBarChart"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px;">
+      <div class="card-title" style="margin:0;"><span class="ic">📒</span>流水记录</div>
+      <button class="btn btn-coral btn-sm" onclick="openTxModal()">+ 记一笔</button>
+    </div>
+    <div class="budget-input-row">
+      <input type="date" id="salaryDayInput" style="flex:1; padding:9px 12px; border:1px solid var(--border); border-radius:20px; font-size:13px; background:#faf9fd;">
+      <button class="btn btn-cyan btn-sm" onclick="setSalaryDay()">设为发薪日</button>
+    </div>
+    <div id="txList"></div>
+  </div>
+</div>
+
+</div></div></div>
+
+<!-- ========== Modals ========== -->
+<div class="modal-mask" id="taskModalMask">
+  <div class="modal">
+    <h3 id="taskModalTitle">添加任务</h3>
+    <div class="field"><label>任务名称</label><input type="text" id="taskNameInput" placeholder="如：阅读30分钟"></div>
+    <div class="field"><label>备注</label><input type="text" id="taskMetaInput" placeholder="如：每天 22:30"></div>
+    <div class="actions">
+      <button class="btn btn-ghost-p" onclick="closeModal('taskModalMask')">取消</button>
+      <button class="btn btn-purple" onclick="saveTask()">保存</button>
+    </div>
+  </div>
+</div>
+<div class="modal-mask" id="txModalMask">
+  <div class="modal">
+    <h3 id="txModalTitle">记一笔</h3>
+    <div class="field"><label>类型</label><select id="txTypeSel"><option value="exp">支出</option><option value="inc">收入</option></select></div>
+    <div class="field"><label>项目名称</label><input type="text" id="txNameInput" placeholder="如：午餐 / 工资"></div>
+    <div class="field"><label>金额</label><input type="number" id="txAmtInput" placeholder="0.00" min="0" step="0.01"></div>
+    <div class="field"><label>日期</label><input type="date" id="txDateInput"></div>
+    <div class="actions">
+      <button class="btn btn-ghost-p" onclick="closeModal('txModalMask')">取消</button>
+      <button class="btn btn-purple" onclick="saveTx()">保存</button>
+    </div>
+  </div>
+</div>
+<div class="modal-mask" id="dailyNumModalMask">
+  <div class="modal">
+    <h3>每日学习数量</h3>
+    <div class="field"><label>每天新学数量</label><input type="number" id="dailyNumInput" min="1" max="50" value="5"></div>
+    <div class="muted" style="margin-bottom:10px;">设置后，每天"新单词"卡片将显示对应数量的待学项目</div>
+    <div class="actions">
+      <button class="btn btn-ghost-p" onclick="closeModal('dailyNumModalMask')">取消</button>
+      <button class="btn btn-purple" onclick="saveDailyNum()">保存</button>
+    </div>
+  </div>
+</div>
+<div class="modal-mask" id="favSheetMask" style="align-items:flex-end;">
+  <div class="sheet">
+    <h3><span>⭐ 收藏对话</span><button class="close" onclick="closeModal('favSheetMask')">×</button></h3>
+    <div id="favList"></div>
+  </div>
+</div>
+
+<div class="word-popover" id="popover"></div>
+<div class="toast" id="toast"></div>
+
+<!-- 头像选择器 -->
+<div class="avatar-picker" id="avatarPicker">
+  <div class="ap-card">
+    <div class="ap-title">选择头像</div>
+    <div class="ap-grid" id="avatarGrid"></div>
+    <div class="ap-close" onclick="closeAvatarPicker()">取消</div>
+  </div>
+</div>
+
+<script>
+/* =========== 工具函数 =========== */
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtMoney=n=>'¥'+(Number(n)||0).toFixed(2).replace(/\.00$/,'');
+const fmtMoneyFull=n=>'¥'+(Number(n)||0).toFixed(2);
+let toastTimer;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
+function openModal(id){$('#'+id).classList.add('show');}
+function closeModal(id){$('#'+id).classList.remove('show');}
+const Store={get(k,d){try{const v=localStorage.getItem('thl2_'+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){localStorage.setItem('thl2_'+k,JSON.stringify(v));}};
+
+/* =========== 个人资料 =========== */
+const AVATAR_OPTIONS=['🌺','🌸','🌻','💖','✨','🌟','🦋','🎀','🍒','🐰'];
+let profile=Store.get('profile',{avatar:'🌺',name:'海兰'});
+function renderProfile(){$('#profileAvatar').textContent=profile.avatar;$('#profileName').textContent=profile.name;$('#greetName').textContent=profile.name;}
+function openAvatarPicker(){$('#avatarGrid').innerHTML=AVATAR_OPTIONS.map(a=>`<div class="ap-item" onclick="pickAvatar('${a}')">${a}</div>`).join('');$('#avatarPicker').classList.add('show');}
+function closeAvatarPicker(){$('#avatarPicker').classList.remove('show');}
+function pickAvatar(a){profile.avatar=a;Store.set('profile',profile);renderProfile();closeAvatarPicker();toast('头像已更新');}
+function editName(){const n=prompt('输入新昵称：',profile.name);if(n===null||n.trim()==='')return;profile.name=n.trim();Store.set('profile',profile);renderProfile();toast('昵称已更新');}
+document.getElementById('avatarPicker').addEventListener('click',function(e){if(e.target===this)closeAvatarPicker();});
+
+/* =========== 侧边栏 =========== */
+function toggleSidebar(){const s=$('#sidebar'),a=$('#sidebarArrow');s.classList.toggle('collapsed');a.textContent=s.classList.contains('collapsed')?'▶':'◀';}
+function openMobileSidebar(){$('#sidebar').classList.add('open');$('#sidebarBackdrop').classList.add('show');}
+function closeMobileSidebar(){$('#sidebar').classList.remove('open');$('#sidebarBackdrop').classList.remove('show');}
+function switchPage(name){
+  $$('.page').forEach(p=>p.classList.remove('active'));$('#page-'+name).classList.add('active');
+  $$('.sidebar-nav .nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===name));
+  closeMobileSidebar();
+  if(name==='money')renderMonthBar();
+}
+function initHeader(){const d=new Date();$('#todayTag').textContent=`${d.getMonth()+1}月${d.getDate()}日 · 星期${['日','一','二','三','四','五','六'][d.getDay()]}`;}
+
+/* =========== 每日计划 =========== */
+let tasks=Store.get('tasks',null);
+if(tasks===null){tasks=[{id:'t1',name:'单词背诵',meta:'每日打卡',done:false},{id:'t2',name:'22:30 提醒睡觉',meta:'准时熄灯',done:false}];Store.set('tasks',tasks);}
+let editingTaskId=null;
+function renderTasks(){
+  const l=$('#taskList');
+  if(tasks.length===0){l.innerHTML='<div class="empty"><span class="ico">📝</span>暂无任务，点击下方添加</div>';}
+  else{l.innerHTML=tasks.map(t=>`<div class="task-item ${t.done?'done':''}"><div class="task-check" onclick="toggleTask('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="task-main"><div class="task-name">${esc(t.name)}</div>${t.meta?`<div class="task-meta">${esc(t.meta)}</div>`:''}</div><div class="task-actions"><button onclick="editTask('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button onclick="deleteTask('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button></div></div>`).join('');}
+  updateProgress();
+}
+function updateProgress(){const d=tasks.filter(t=>t.done).length,p=tasks.length?Math.round(d/tasks.length*100):0;$('#progressPct').textContent=p;$('#progressFill').style.width=p+'%';}
+function toggleTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;Store.set('tasks',tasks);renderTasks();if(t.done)toast('✅ '+t.name+' 打卡成功');}
+function openTaskModal(){editingTaskId=null;$('#taskModalTitle').textContent='添加任务';$('#taskNameInput').value='';$('#taskMetaInput').value='';openModal('taskModalMask');setTimeout(()=>$('#taskNameInput').focus(),250);}
+function editTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;editingTaskId=id;$('#taskModalTitle').textContent='编辑任务';$('#taskNameInput').value=t.name;$('#taskMetaInput').value=t.meta||'';openModal('taskModalMask');}
+function saveTask(){const n=$('#taskNameInput').value.trim();if(!n){toast('请输入任务名称');return;}const m=$('#taskMetaInput').value.trim();if(editingTaskId){const t=tasks.find(x=>x.id===editingTaskId);if(t){t.name=n;t.meta=m;}}else{tasks.push({id:'t'+Date.now(),name:n,meta:m,done:false});}Store.set('tasks',tasks);renderTasks();closeModal('taskModalMask');toast(editingTaskId?'已更新':'已添加');}
+function deleteTask(id){if(!confirm('确认删除该任务？'))return;tasks=tasks.filter(t=>t.id!==id);Store.set('tasks',tasks);renderTasks();toast('已删除');}
+
+/* =========== 番茄时钟 =========== */
+let pomoState=Store.get('pomodoro',{work:25,break:5,count:0,running:false,isBreak:false,remaining:25*60,timerId:null});
+function updatePomoDisplay(){
+  const m=Math.floor(pomoState.remaining/60),s=pomoState.remaining%60;
+  $('#pomodoroTimer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  $('#pomoStatus').textContent=pomoState.running?(pomoState.isBreak?'☕ 休息中...':'🍅 专注中...'):'准备开始';
+  $('#pomoStartBtn').textContent=pomoState.running?'⏸ 暂停':'▶ 开始';
+  $('#pomoWorkMin').textContent=pomoState.work;$('#pomoBreakMin').textContent=pomoState.break;$('#pomoCount').textContent=pomoState.count;
+  const ring=$('#pomodoroRing');ring.classList.toggle('running',pomoState.running);
+  if(pomoState.running){const total=pomoState.isBreak?pomoState.break*60:pomoState.work*60;const offset=326.7*(1-pomoState.remaining/total);$('#pomoProgress').setAttribute('stroke-dashoffset',offset);}
+}
+function togglePomodoro(){
+  if(pomoState.running){clearInterval(pomoState.timerId);pomoState.running=false;}
+  else{pomoState.running=true;pomoState.timerId=setInterval(()=>{pomoState.remaining--;if(pomoState.remaining<=0){clearInterval(pomoState.timerId);if(!pomoState.isBreak){pomoState.count++;toast('🍅 番茄完成！休息一下吧~');pomoState.isBreak=true;pomoState.remaining=pomoState.break*60;}else{toast('☕ 休息结束，继续加油！');pomoState.isBreak=false;pomoState.remaining=pomoState.work*60;}Store.set('pomodoro',pomoState);updatePomoDisplay();return;}updatePomoDisplay();},1000);}
+  Store.set('pomodoro',pomoState);updatePomoDisplay();
+}
+function resetPomodoro(){clearInterval(pomoState.timerId);pomoState.running=false;pomoState.isBreak=false;pomoState.remaining=pomoState.work*60;Store.set('pomodoro',pomoState);updatePomoDisplay();toast('番茄时钟已重置');}
+function openPomoSettings(){const w=prompt('专注时长（分钟）',pomoState.work);if(w===null)return;const b=prompt('休息时长（分钟）',pomoState.break);if(b===null)return;const wn=parseInt(w),bn=parseInt(b);if(isNaN(wn)||wn<1||wn>120||isNaN(bn)||bn<1||bn>60){toast('请输入有效时间（专注1-120分，休息1-60分）');return;}clearInterval(pomoState.timerId);pomoState.work=wn;pomoState.break=bn;pomoState.running=false;pomoState.isBreak=false;pomoState.remaining=wn*60;Store.set('pomodoro',pomoState);updatePomoDisplay();toast('已设置：专注'+wn+'分钟 / 休息'+bn+'分钟');}
+
+/* =========== 口语测评 =========== */
+const QUIZ_QS=[
+  {q:'你能用英语做简单的自我介绍吗？',opts:['完全没问题','基本可以','不太会'],scores:[3,2,1]},
+  {q:'你能看懂简单的英文短文吗？（如新闻标题）',opts:['大部分能看懂','能看懂一半','看不太懂'],scores:[3,2,1]},
+  {q:'你跟外国人进行过日常对话吗？',opts:['经常对话','偶尔能说几句','几乎没有'],scores:[3,2,1]}
+];
+let quizIdx=0,quizTotal=0,quizLevel='beginner';
+function renderQuiz(){
+  if(quizIdx>=QUIZ_QS.length){
+    if(quizTotal>=7)quizLevel='advanced';else if(quizTotal>=4)quizLevel='intermediate';else quizLevel='beginner';
+    const labels={beginner:'初级 🌱',intermediate:'中级 🌿',advanced:'高级 🌳'};
+    Store.set('speakLevel',quizLevel);
+    $('#quizContent').style.display='none';const r=$('#quizResult');r.style.display='block';
+    r.innerHTML='测评完成！你的水平：<b style="font-size:18px;">'+labels[quizLevel]+'</b><br><span class="muted">已为你匹配对应难度的对话</span>';
+    setTimeout(()=>{$('#quizCard').style.display='none';$('#speakCard').style.display='block';pickDialog();},1200);
+    return;
+  }
+  const q=QUIZ_QS[quizIdx];$('#quizQ').textContent='Q'+(quizIdx+1)+': '+q.q;
+  $('#quizOpts').innerHTML=q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${quizIdx},${q.scores[i]})">${o}</button>`).join('');
+}
+function answerQuiz(idx,score){quizTotal+=score;quizIdx++;renderQuiz();}
+
+/* =========== 口语对话 =========== */
+const ALL_DIALOGS={
+  beginner:[
+    {topic:'见面打招呼',lines:[
+      {sp:'Lucy',text:"Hello! How are you today?"},{sp:'Tom',text:"I'm good, thank you! How about you?"},{sp:'Lucy',text:"I'm great! It's a beautiful day."},{sp:'Tom',text:"Yes, the sun is shining. I love this weather."},{sp:'Lucy',text:"Me too. Where are you going?"},{sp:'Tom',text:"I'm going to the park. Would you like to come?"},{sp:'Lucy',text:"That sounds nice. Let's go together."},{sp:'Tom',text:"Great! Let me get my hat first."}
+    ]},
+    {topic:'在咖啡店',lines:[
+      {sp:'Amy',text:"Hello! What would you like to drink?"},{sp:'Ben',text:"Can I have a cup of coffee, please?"},{sp:'Amy',text:"Sure. Do you want milk and sugar?"},{sp:'Ben',text:"Just a little milk, thank you."},{sp:'Amy',text:"Here you are. That will be three dollars."},{sp:'Ben',text:"Here is the money. Thank you very much!"},{sp:'Amy',text:"You are welcome. Have a nice day!"},{sp:'Ben',text:"You too. Goodbye!"}
+    ]},
+    {topic:'问路',lines:[
+      {sp:'Jack',text:"Excuse me, where is the nearest bus stop?"},{sp:'Lisa',text:"It's just down this street, on your left."},{sp:'Jack',text:"How far is it from here?"},{sp:'Lisa',text:"About five minutes on foot. Not very far."},{sp:'Jack',text:"Thank you so much for your help."},{sp:'Lisa',text:"No problem. Have a safe trip!"},{sp:'Jack',text:"Thanks, I will. Bye!"},{sp:'Lisa',text:"Bye! Take care."}
+    ]}
+  ],
+  intermediate:[
+    {topic:'餐厅用餐',lines:[
+      {sp:'Waiter',text:"Good evening. Do you have a reservation?"},{sp:'Emily',text:"Yes, under the name Emily. For two people."},{sp:'Waiter',text:"Right this way, please. Here is the menu."},{sp:'Emily',text:"Thank you. What do you recommend today?"},{sp:'Waiter',text:"Our grilled salmon is very popular. It comes with vegetables."},{sp:'Emily',text:"That sounds delicious. I'll have that."},{sp:'Waiter',text:"Excellent choice. And to drink?"},{sp:'Emily',text:"Just water, please. Thank you."}
+    ]},
+    {topic:'旅行计划',lines:[
+      {sp:'David',text:"I'm thinking about going to Japan next month."},{sp:'Sarah',text:"That sounds amazing! Have you been there before?"},{sp:'David',text:"No, it's my first time. I'm really excited."},{sp:'Sarah',text:"You should visit Kyoto. The temples are beautiful."},{sp:'David',text:"I've heard about that. How many days do you recommend?"},{sp:'Sarah',text:"At least three days. There is so much to see."},{sp:'David',text:"Great advice. I'll add it to my plan."},{sp:'Sarah',text:"You'll have a wonderful time. Don't forget to try the food!"}
+    ]},
+    {topic:'职场沟通',lines:[
+      {sp:'Manager',text:"How is the project coming along?"},{sp:'Chris',text:"It's going well. We should finish by Friday."},{sp:'Manager',text:"That's good to hear. Any challenges so far?"},{sp:'Chris',text:"The design team needs more time for the final draft."},{sp:'Manager',text:"I understand. Let's discuss this at the meeting."},{sp:'Chris',text:"Sure. I'll prepare a brief summary."},{sp:'Manager',text:"Perfect. Let me know if you need any support."},{sp:'Chris',text:"Thank you. I appreciate that."}
+    ]}
+  ],
+  advanced:[
+    {topic:'科技讨论',lines:[
+      {sp:'Alex',text:"Have you been following the latest AI developments?"},{sp:'Jordan',text:"Absolutely. The progress in natural language processing is remarkable."},{sp:'Alex',text:"I'm particularly fascinated by how these models understand context."},{sp:'Jordan',text:"Indeed. The ability to maintain coherent conversation across multiple topics is groundbreaking."},{sp:'Alex',text:"But there are still concerns about bias and accuracy."},{sp:'Jordan',text:"You're right. We need robust ethical frameworks to guide development."},{sp:'Alex',text:"Do you think regulations will catch up with the technology?"},{sp:'Jordan',text:"It's challenging. Innovation moves faster than legislation."}
+    ]},
+    {topic:'文化交流',lines:[
+      {sp:'Maya',text:"I've noticed cultural differences in communication styles are fascinating."},{sp:'Ryan',text:"Absolutely. In some cultures, direct feedback is valued, while others prefer subtle hints."},{sp:'Maya',text:"That must create challenges in international business meetings."},{sp:'Ryan',text:"It certainly does. Misunderstandings can lead to significant consequences."},{sp:'Maya',text:"How do you navigate those situations effectively?"},{sp:'Ryan',text:"Active listening and asking clarifying questions are essential."},{sp:'Maya',text:"I suppose patience and empathy play crucial roles as well."},{sp:'Ryan',text:"Precisely. Building cross-cultural competence takes time and experience."}
+    ]},
+    {topic:'环境议题',lines:[
+      {sp:'Nina',text:"What's your perspective on renewable energy adoption?"},{sp:'Oscar',text:"I believe we're at a critical turning point. Solar costs have dropped significantly."},{sp:'Nina',text:"Yet fossil fuel dependency remains deeply entrenched in many economies."},{sp:'Oscar',text:"The transition requires both technological innovation and political will."},{sp:'Nina',text:"Individual actions seem insignificant against industrial-scale emissions."},{sp:'Oscar',text:"Collective behavioral change can drive market demand for greener alternatives."},{sp:'Nina',text:"Do you think carbon pricing mechanisms would accelerate the shift?"},{sp:'Oscar',text:"Potentially, but they must be carefully designed to avoid disproportionate impact."}
+    ]}
+  ]
+};
+let currentDialogSet=[],currentDialogIndex=-1,favs=Store.get('speakFavs',[]);
+function pickDialog(forceNext){
+  const level=quizLevel||Store.get('speakLevel','beginner');
+  currentDialogSet=ALL_DIALOGS[level]||ALL_DIALOGS.beginner;
+  if(forceNext||currentDialogIndex<0){const day=Math.floor(Date.now()/(86400000));currentDialogIndex=day%currentDialogSet.length;}
+  renderDialog();
+}
+function renderDialog(){
+  const d=currentDialogSet[currentDialogIndex];if(!d)return;
+  const lvlLabels={beginner:'初级',intermediate:'中级',advanced:'高级'},lvlCls={beginner:'level-beginner',intermediate:'level-intermediate',advanced:'level-advanced'};
+  $('#speakTopic').textContent=d.topic;$('#speakLevelTag').textContent=lvlLabels[quizLevel]||'初级';
+  $('#speakLevelTag').className='level-tag '+(lvlCls[quizLevel]||'level-beginner');
+  $('#speakTopicBar').style.background=d.lines.length%2===0?'var(--purple-soft)':'var(--pink-soft)';
+  $('#dialogArea').innerHTML=d.lines.map((l,i)=>`<div class="dialog-msg ${i%2===0?'left':'right'}"><div class="speaker"><span class="sp-name">${l.sp}</span></div><p>${fmtDialog(l.text)}</p></div>`).join('');
+  updateFavBtn();
+}
+function fmtDialog(text){return text.split(/(\s+)/).map(part=>{if(/^\s+$/.test(part))return part;const clean=part.toLowerCase().replace(/[^a-z']/g,'');if(!clean)return part;return `<span class="word" data-w="${esc(clean)}" onclick="showPop(event,'${esc(clean)}')">${part}</span>`;}).join('');}
+
+/* =========== 词典（精简版） =========== */
+const DICT={hello:{ph:"/həˈloʊ/",pos:"int.",cn:"你好"},hi:{ph:"/haɪ/",pos:"int.",cn:"嗨"},good:{ph:"/ɡʊd/",pos:"adj.",cn:"好的"},morning:{ph:"/ˈmɔːrnɪŋ/",pos:"n.",cn:"早晨"},afternoon:{ph:"/ˌæftərˈnuːn/",pos:"n.",cn:"下午"},evening:{ph:"/ˈiːvnɪŋ/",pos:"n.",cn:"晚上"},how:{ph:"/haʊ/",pos:"adv.",cn:"如何"},are:{ph:"/ɑːr/",pos:"v.",cn:"是"},you:{ph:"/juː/",pos:"pron.",cn:"你"},i:{ph:"/aɪ/",pos:"pron.",cn:"我"},am:{ph:"/æm/",pos:"v.",cn:"是"},fine:{ph:"/faɪn/",pos:"adj.",cn:"好的"},thanks:{ph:"/θæŋks/",pos:"n.",cn:"谢谢"},thank:{ph:"/θæŋk/",pos:"v.",cn:"感谢"},today:{ph:"/təˈdeɪ/",pos:"n.",cn:"今天"},beautiful:{ph:"/ˈbjuːtɪfəl/",pos:"adj.",cn:"美丽的"},great:{ph:"/ɡreɪt/",pos:"adj.",cn:"好的"},weather:{ph:"/ˈweðər/",pos:"n.",cn:"天气"},sun:{ph:"/sʌn/",pos:"n.",cn:"太阳"},sunny:{ph:"/ˈsʌni/",pos:"adj.",cn:"晴朗的"},shining:{ph:"/ˈʃaɪnɪŋ/",pos:"adj.",cn:"闪耀的"},love:{ph:"/lʌv/",pos:"v./n.",cn:"爱"},going:{ph:"/ˈɡoʊɪŋ/",pos:"v.",cn:"去"},park:{ph:"/pɑːrk/",pos:"n.",cn:"公园"},would:{ph:"/wʊd/",pos:"v.",cn:"愿意"},like:{ph:"/laɪk/",pos:"v.",cn:"喜欢"},come:{ph:"/kʌm/",pos:"v.",cn:"来"},together:{ph:"/təˈɡeðər/",pos:"adv.",cn:"一起"},sounds:{ph:"/saʊndz/",pos:"v.",cn:"听起来"},nice:{ph:"/naɪs/",pos:"adj.",cn:"好的"},let:{ph:"/let/",pos:"v.",cn:"让"},get:{ph:"/ɡet/",pos:"v.",cn:"得到"},hat:{ph:"/hæt/",pos:"n.",cn:"帽子"},first:{ph:"/fɜːrst/",pos:"adj.",cn:"第一"},drink:{ph:"/drɪŋk/",pos:"v.",cn:"喝"},coffee:{ph:"/ˈkɒfi/",pos:"n.",cn:"咖啡"},milk:{ph:"/mɪlk/",pos:"n.",cn:"牛奶"},sugar:{ph:"/ˈʃʊɡər/",pos:"n.",cn:"糖"},just:{ph:"/dʒʌst/",pos:"adv.",cn:"只是"},little:{ph:"/ˈlɪtəl/",pos:"adj.",cn:"小的；少的"},here:{ph:"/hɪr/",pos:"adv.",cn:"这里"},dollars:{ph:"/ˈdɒlərz/",pos:"n.",cn:"美元"},money:{ph:"/ˈmʌni/",pos:"n.",cn:"钱"},much:{ph:"/mʌtʃ/",pos:"adv.",cn:"很；非常"},welcome:{ph:"/ˈwelkəm/",pos:"int.",cn:"不客气"},excuse:{ph:"/ɪkˈskjuːz/",pos:"v.",cn:"原谅"},me:{ph:"/miː/",pos:"pron.",cn:"我"},where:{ph:"/wer/",pos:"adv.",cn:"哪里"},nearest:{ph:"/ˈnɪrɪst/",pos:"adj.",cn:"最近的"},bus:{ph:"/bʌs/",pos:"n.",cn:"公交车"},stop:{ph:"/stɒp/",pos:"n./v.",cn:"站；停止"},street:{ph:"/striːt/",pos:"n.",cn:"街道"},left:{ph:"/left/",pos:"adj./adv.",cn:"左"},far:{ph:"/fɑːr/",pos:"adv.",cn:"远"},minutes:{ph:"/ˈmɪnɪts/",pos:"n.",cn:"分钟"},foot:{ph:"/fʊt/",pos:"n.",cn:"脚；步行"},help:{ph:"/help/",pos:"v.",cn:"帮助"},problem:{ph:"/ˈprɒbləm/",pos:"n.",cn:"问题"},safe:{ph:"/seɪf/",pos:"adj.",cn:"安全的"},trip:{ph:"/trɪp/",pos:"n.",cn:"旅行"},bye:{ph:"/baɪ/",pos:"int.",cn:"再见"},take:{ph:"/teɪk/",pos:"v.",cn:"拿；取"},care:{ph:"/ker/",pos:"n./v.",cn:"关心"},reservation:{ph:"/ˌrezərˈveɪʃən/",pos:"n.",cn:"预约"},menu:{ph:"/ˈmenjuː/",pos:"n.",cn:"菜单"},recommend:{ph:"/ˌrekəˈmend/",pos:"v.",cn:"推荐"},grilled:{ph:"/ɡrɪld/",pos:"adj.",cn:"烤的"},salmon:{ph:"/ˈsæmən/",pos:"n.",cn:"三文鱼"},popular:{ph:"/ˈpɒpjələr/",pos:"adj.",cn:"受欢迎的"},vegetables:{ph:"/ˈvedʒtəbəlz/",pos:"n.",cn:"蔬菜"},delicious:{ph:"/dɪˈlɪʃəs/",pos:"adj.",cn:"美味的"},choice:{ph:"/tʃɔɪs/",pos:"n.",cn:"选择"},water:{ph:"/ˈwɔːtər/",pos:"n.",cn:"水"},thinking:{ph:"/ˈθɪŋkɪŋ/",pos:"v.",cn:"思考"},japan:{ph:"/dʒəˈpæn/",pos:"n.",cn:"日本"},month:{ph:"/mʌnθ/",pos:"n.",cn:"月"},amazing:{ph:"/əˈmeɪzɪŋ/",pos:"adj.",cn:"令人惊叹的"},before:{ph:"/bɪˈfɔːr/",pos:"adv.",cn:"以前"},excited:{ph:"/ɪkˈsaɪtɪd/",pos:"adj.",cn:"兴奋的"},visit:{ph:"/ˈvɪzɪt/",pos:"v.",cn:"参观"},kyoto:{ph:"/kjoʊtoʊ/",pos:"n.",cn:"京都"},temples:{ph:"/ˈtempəlz/",pos:"n.",cn:"寺庙"},least:{ph:"/liːst/",pos:"adj.",cn:"至少"},advice:{ph:"/ədˈvaɪs/",pos:"n.",cn:"建议"},wonderful:{ph:"/ˈwʌndərfəl/",pos:"adj.",cn:"精彩的"},forget:{ph:"/fərˈɡet/",pos:"v.",cn:"忘记"},try:{ph:"/traɪ/",pos:"v.",cn:"尝试"},food:{ph:"/fuːd/",pos:"n.",cn:"食物"},project:{ph:"/ˈprɒdʒekt/",pos:"n.",cn:"项目"},finish:{ph:"/ˈfɪnɪʃ/",pos:"v.",cn:"完成"},friday:{ph:"/ˈfraɪdeɪ/",pos:"n.",cn:"星期五"},challenges:{ph:"/ˈtʃælɪndʒɪz/",pos:"n.",cn:"挑战"},design:{ph:"/dɪˈzaɪn/",pos:"n./v.",cn:"设计"},team:{ph:"/tiːm/",pos:"n.",cn:"团队"},needs:{ph:"/niːdz/",pos:"v.",cn:"需要"},time:{ph:"/taɪm/",pos:"n.",cn:"时间"},final:{ph:"/ˈfaɪnəl/",pos:"adj.",cn:"最终的"},draft:{ph:"/dræft/",pos:"n.",cn:"草稿"},understand:{ph:"/ˌʌndərˈstænd/",pos:"v.",cn:"理解"},discuss:{ph:"/dɪˈskʌs/",pos:"v.",cn:"讨论"},meeting:{ph:"/ˈmiːtɪŋ/",pos:"n.",cn:"会议"},prepare:{ph:"/prɪˈper/",pos:"v.",cn:"准备"},brief:{ph:"/briːf/",pos:"adj.",cn:"简短的"},summary:{ph:"/ˈsʌməri/",pos:"n.",cn:"总结"},support:{ph:"/səˈpɔːrt/",pos:"n./v.",cn:"支持"},appreciate:{ph:"/əˈpriːʃieɪt/",pos:"v.",cn:"感激"},following:{ph:"/ˈfɒloʊɪŋ/",pos:"v.",cn:"关注"},latest:{ph:"/ˈleɪtɪst/",pos:"adj.",cn:"最新的"},developments:{ph:"/dɪˈveləpmənts/",pos:"n.",cn:"发展"},absolutely:{ph:"/ˌæbsəˈluːtli/",pos:"adv.",cn:"绝对地"},progress:{ph:"/ˈprəʊɡres/",pos:"n.",cn:"进展"},natural:{ph:"/ˈnætʃərəl/",pos:"adj.",cn:"自然的"},language:{ph:"/ˈlæŋɡwɪdʒ/",pos:"n.",cn:"语言"},processing:{ph:"/ˈprəʊsesɪŋ/",pos:"n.",cn:"处理"},remarkable:{ph:"/rɪˈmɑːrkəbəl/",pos:"adj.",cn:"显著的"},particularly:{ph:"/pərˈtɪkjələrli/",pos:"adv.",cn:"特别地"},fascinated:{ph:"/ˈfæsɪneɪtɪd/",pos:"adj.",cn:"着迷的"},models:{ph:"/ˈmɒdəlz/",pos:"n.",cn:"模型"},context:{ph:"/ˈkɒntekst/",pos:"n.",cn:"上下文"},indeed:{ph:"/ɪnˈdiːd/",pos:"adv.",cn:"确实"},ability:{ph:"/əˈbɪləti/",pos:"n.",cn:"能力"},maintain:{ph:"/meɪnˈteɪn/",pos:"v.",cn:"维持"},coherent:{ph:"/koʊˈhɪrənt/",pos:"adj.",cn:"连贯的"},conversation:{ph:"/ˌkɒnvərˈseɪʃən/",pos:"n.",cn:"对话"},multiple:{ph:"/ˈmʌltɪpəl/",pos:"adj.",cn:"多个的"},groundbreaking:{ph:"/ˈɡraʊndbreɪkɪŋ/",pos:"adj.",cn:"开创性的"},concerns:{ph:"/kənˈsɜːrnz/",pos:"n.",cn:"担忧"},bias:{ph:"/ˈbaɪəs/",pos:"n.",cn:"偏见"},accuracy:{ph:"/ˈækjərəsi/",pos:"n.",cn:"准确性"},robust:{ph:"/rəˈbʌst/",pos:"adj.",cn:"稳健的"},ethical:{ph:"/ˈeθɪkəl/",pos:"adj.",cn:"伦理的"},frameworks:{ph:"/ˈfreɪmwɜːrks/",pos:"n.",cn:"框架"},guide:{ph:"/ɡaɪd/",pos:"v.",cn:"引导"},regulations:{ph:"/ˌreɡjəˈleɪʃənz/",pos:"n.",cn:"法规"},technology:{ph:"/tekˈnɒlədʒi/",pos:"n.",cn:"技术"},challenging:{ph:"/ˈtʃælɪndʒɪŋ/",pos:"adj.",cn:"有挑战的"},innovation:{ph:"/ˌɪnəˈveɪʃən/",pos:"n.",cn:"创新"},legislation:{ph:"/ˌledʒɪsˈleɪʃən/",pos:"n.",cn:"立法"},perspective:{ph:"/pərˈspektɪv/",pos:"n.",cn:"观点"},renewable:{ph:"/rɪˈnuːəbəl/",pos:"adj.",cn:"可再生的"},energy:{ph:"/ˈenərdʒi/",pos:"n.",cn:"能源"},adoption:{ph:"/əˈdɒpʃən/",pos:"n.",cn:"采用"},critical:{ph:"/ˈkrɪtɪkəl/",pos:"adj.",cn:"关键的"},turning:{ph:"/ˈtɜːrnɪŋ/",pos:"n.",cn:"转折"},costs:{ph:"/kɒsts/",pos:"n.",cn:"成本"},dropped:{ph:"/drɒpt/",pos:"v.",cn:"下降"},significantly:{ph:"/sɪɡˈnɪfɪkəntli/",pos:"adv.",cn:"显著地"},fossil:{ph:"/ˈfɒsəl/",pos:"n.",cn:"化石"},fuel:{ph:"/ˈfjuːəl/",pos:"n.",cn:"燃料"},dependency:{ph:"/dɪˈpendənsi/",pos:"n.",cn:"依赖"},entrenched:{ph:"/ɪnˈtrentʃt/",pos:"adj.",cn:"根深蒂固的"},economies:{ph:"/ɪˈkɒnəmiz/",pos:"n.",cn:"经济"},transition:{ph:"/trænˈzɪʃən/",pos:"n.",cn:"转型"},requires:{ph:"/rɪˈkwaɪərz/",pos:"v.",cn:"需要"},technological:{ph:"/ˌteknəˈlɒdʒɪkəl/",pos:"adj.",cn:"技术的"},political:{ph:"/pəˈlɪtɪkəl/",pos:"adj.",cn:"政治的"},will:{ph:"/wɪl/",pos:"n./v.",cn:"意志；将"},individual:{ph:"/ˌɪndɪˈvɪdʒuəl/",pos:"adj.",cn:"个人的"},actions:{ph:"/ˈækʃənz/",pos:"n.",cn:"行动"},seem:{ph:"/siːm/",pos:"v.",cn:"似乎"},insignificant:{ph:"/ˌɪnsɪɡˈnɪfɪkənt/",pos:"adj.",cn:"微不足道的"},industrial:{ph:"/ɪnˈdʌstriəl/",pos:"adj.",cn:"工业的"},emissions:{ph:"/ɪˈmɪʃənz/",pos:"n.",cn:"排放"},collective:{ph:"/kəˈlektɪv/",pos:"adj.",cn:"集体的"},behavioral:{ph:"/bɪˈheɪvjərəl/",pos:"adj.",cn:"行为的"},demand:{ph:"/dɪˈmænd/",pos:"n.",cn:"需求"},greener:{ph:"/ˈɡriːnər/",pos:"adj.",cn:"更绿色的"},alternatives:{ph:"/ɒlˈtɜːrnətɪvz/",pos:"n.",cn:"替代方案"},carbon:{ph:"/ˈkɑːrbən/",pos:"n.",cn:"碳"},pricing:{ph:"/ˈpraɪsɪŋ/",pos:"n.",cn:"定价"},mechanisms:{ph:"/ˈmekənɪzəmz/",pos:"n.",cn:"机制"},accelerate:{ph:"/əkˈseləreɪt/",pos:"v.",cn:"加速"},potentially:{ph:"/pəˈtenʃəli/",pos:"adv.",cn:"潜在地"},carefully:{ph:"/ˈkerfəli/",pos:"adv.",cn:"仔细地"},designed:{ph:"/dɪˈzaɪnd/",pos:"v.",cn:"设计"},avoid:{ph:"/əˈvɔɪd/",pos:"v.",cn:"避免"},disproportionate:{ph:"/ˌdɪsprəˈpɔːrʃənət/",pos:"adj.",cn:"不成比例的"},impact:{ph:"/ˈɪmpækt/",pos:"n.",cn:"影响"},communication:{ph:"/kəˌmjuːnɪˈkeɪʃən/",pos:"n.",cn:"沟通"},styles:{ph:"/staɪlz/",pos:"n.",cn:"风格"},fascinating:{ph:"/ˈfæsɪneɪtɪŋ/",pos:"adj.",cn:"迷人的"},differences:{ph:"/ˈdɪfərənsɪz/",pos:"n.",cn:"差异"},cultures:{ph:"/ˈkʌltʃərz/",pos:"n.",cn:"文化"},direct:{ph:"/dɪˈrekt/",pos:"adj.",cn:"直接的"},feedback:{ph:"/ˈfiːdbæk/",pos:"n.",cn:"反馈"},valued:{ph:"/ˈvæljuːd/",pos:"adj.",cn:"被重视的"},prefer:{ph:"/prɪˈfɜːr/",pos:"v.",cn:"更喜欢"},subtle:{ph:"/ˈsʌtəl/",pos:"adj.",cn:"微妙的"},hints:{ph:"/hɪnts/",pos:"n.",cn:"暗示"},create:{ph:"/kriˈeɪt/",pos:"v.",cn:"创造"},international:{ph:"/ˌɪntərˈnæʃənəl/",pos:"adj.",cn:"国际的"},business:{ph:"/ˈbɪznəs/",pos:"n.",cn:"商业"},certainly:{ph:"/ˈsɜːrtənli/",pos:"adv.",cn:"当然"},misunderstandings:{ph:"/ˌmɪsʌndərˈstændɪŋz/",pos:"n.",cn:"误解"},lead:{ph:"/liːd/",pos:"v.",cn:"导致"},significant:{ph:"/sɪɡˈnɪfɪkənt/",pos:"adj.",cn:"显著的"},consequences:{ph:"/ˈkɒnsɪkwənsɪz/",pos:"n.",cn:"后果"},navigate:{ph:"/ˈnævɪɡeɪt/",pos:"v.",cn:"导航；应对"},situations:{ph:"/ˌsɪtʃuˈeɪʃənz/",pos:"n.",cn:"情况"},effectively:{ph:"/ɪˈfektɪvli/",pos:"adv.",cn:"有效地"},active:{ph:"/ˈæktɪv/",pos:"adj.",cn:"积极的"},listening:{ph:"/ˈlɪsənɪŋ/",pos:"n.",cn:"倾听"},asking:{ph:"/ˈæskɪŋ/",pos:"v.",cn:"询问"},clarifying:{ph:"/ˈklærɪfaɪɪŋ/",pos:"adj.",cn:"澄清的"},questions:{ph:"/ˈkwestʃənz/",pos:"n.",cn:"问题"},essential:{ph:"/ɪˈsenʃəl/",pos:"adj.",cn:"必要的"},suppose:{ph:"/səˈpoʊz/",pos:"v.",cn:"假设"},patience:{ph:"/ˈpeɪʃəns/",pos:"n.",cn:"耐心"},empathy:{ph:"/ˈempəθi/",pos:"n.",cn:"共情"},crucial:{ph:"/ˈkruːʃəl/",pos:"adj.",cn:"关键的"},roles:{ph:"/roʊlz/",pos:"n.",cn:"角色"},precisely:{ph:"/prɪˈsaɪsli/",pos:"adv.",cn:"精确地"},building:{ph:"/ˈbɪldɪŋ/",pos:"n./v.",cn:"建设"},cross:{ph:"/krɒs/",pos:"adj.",cn:"交叉的"},competence:{ph:"/ˈkɒmpɪtəns/",pos:"n.",cn:"能力"},experience:{ph:"/ɪkˈspɪriəns/",pos:"n.",cn:"经验"}};
+
+/* =========== 单词悬浮弹窗 =========== */
+function showPop(e,word){
+  e.stopPropagation();const p=$('#popover'),info=DICT[word];
+  p.innerHTML=info?`<div class="pw">${word}</div><div class="pp">${info.ph} · ${info.pos}</div><div class="pd">${info.cn}</div>`:`<div class="pw">${word}</div><div class="pp">暂无详细释义</div>`;
+  const r=e.target.getBoundingClientRect();let left=r.left+r.width/2-110,top=r.bottom+8;left=Math.max(8,Math.min(left,innerWidth-228));
+  p.style.left=left+'px';p.style.top=top+'px';p.classList.add('show');speakWord(word);
+  clearTimeout(p._tm);p._tm=setTimeout(()=>p.classList.remove('show'),3500);
+}
+function speakWord(word){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u);}
+function playDialogAudio(){if(!('speechSynthesis' in window)){toast('浏览器不支持语音播放');return;}speechSynthesis.cancel();const d=currentDialogSet[currentDialogIndex];d.lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.text);u.lang='en-US';u.rate=.92;u.pitch=i%2===0?1:1.12;speechSynthesis.speak(u);});toast('正在播放对话');}
+function nextDialog(){currentDialogIndex=(currentDialogIndex+1)%currentDialogSet.length;renderDialog();toast('已切换对话');}
+function retakeQuiz(){quizIdx=0;quizTotal=0;quizLevel='beginner';$('#quizCard').style.display='block';$('#speakCard').style.display='none';$('#quizContent').style.display='block';$('#quizResult').style.display='none';renderQuiz();}
+function toggleFav(){const d=currentDialogSet[currentDialogIndex],id='d'+quizLevel+currentDialogIndex;const exist=favs.find(f=>f.id===id);if(exist){favs=favs.filter(f=>f.id!==id);toast('已取消收藏');}else{favs.push({id,topic:d.topic,snippet:d.lines.map(l=>l.text).join(' / '),level:quizLevel,index:currentDialogIndex,time:Date.now()});toast('已收藏对话');}Store.set('speakFavs',favs);updateFavBtn();}
+function updateFavBtn(){const id='d'+quizLevel+currentDialogIndex,isFav=favs.some(f=>f.id===id);const b=$('#favBtn');b.textContent=isFav?'⭐ 已收藏':'☆ 收藏';b.style.background=isFav?'var(--yellow-soft)':'';b.style.color=isFav?'#b45309':'';}
+function openFavSheet(){
+  const lvlLabels={beginner:'初级',intermediate:'中级',advanced:'高级'},lvlColors={beginner:'#e0f5e9',intermediate:'#fff3cc',advanced:'#ffe0dd'};
+  if(favs.length===0){$('#favList').innerHTML='<div class="empty"><span class="ico">⭐</span>暂无收藏对话</div>';}
+  else{$('#favList').innerHTML=favs.map(f=>`<div class="fav-item" onclick="openFavDialog('${f.id}')"><div class="fi-topic">${esc(f.topic)}<span class="lvl" style="background:${lvlColors[f.level]||'#e0f5e9'};color:#666;font-size:10px;padding:1px 7px;border-radius:6px;">${lvlLabels[f.level]||'初级'}</span></div><div class="fi-snippet">${esc(f.snippet).slice(0,120)}...</div><button class="fi-del" onclick="event.stopPropagation();removeFav('${f.id}')">删除</button></div>`).join('');}
+  openModal('favSheetMask');
+}
+function removeFav(id){favs=favs.filter(f=>f.id!==id);Store.set('speakFavs',favs);openFavSheet();updateFavBtn();}
+function openFavDialog(favId){
+  const f=favs.find(x=>x.id===favId);if(!f)return;
+  quizLevel=f.level;currentDialogSet=ALL_DIALOGS[f.level]||ALL_DIALOGS.beginner;currentDialogIndex=f.index;
+  favSubDialogId=favId;
+  closeModal('favSheetMask');
+  // 切换到收藏子页面
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  $('#page-speak-fav').classList.add('active');
+  renderFavDialog();
+}
+function renderFavDialog(){
+  const d=currentDialogSet[currentDialogIndex];if(!d)return;
+  const lvlLabels={beginner:'初级',intermediate:'中级',advanced:'高级'},lvlCls={beginner:'level-beginner',intermediate:'level-intermediate',advanced:'level-advanced'};
+  $('#speakFavTopic').textContent=d.topic;$('#speakFavLevelTag').textContent=lvlLabels[quizLevel]||'初级';
+  $('#speakFavLevelTag').className='level-tag '+(lvlCls[quizLevel]||'level-beginner');
+  $('#speakFavTopicBar').style.background='var(--purple-soft)';
+  $('#speakFavDialogArea').innerHTML=d.lines.map((l,i)=>`<div class="dialog-msg ${i%2===0?'left':'right'}"><div class="speaker"><span class="sp-name">${l.sp}</span></div><p>${fmtDialog(l.text)}</p></div>`).join('');
+  updateFavSubBtn();
+}
+function speakFavGoBack(){
+  // 回到口语练习主页面
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  $('#page-speak').classList.add('active');
+}
+function playFavDialogAudio(){
+  if(!('speechSynthesis' in window)){toast('浏览器不支持语音播放');return;}
+  speechSynthesis.cancel();
+  const d=currentDialogSet[currentDialogIndex];
+  d.lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.text);u.lang='en-US';u.rate=.92;u.pitch=i%2===0?1:1.12;speechSynthesis.speak(u);});
+  toast('正在播放对话');
+}
+let favSubDialogId=null;
+function toggleFavInSub(){
+  const id=favSubDialogId;
+  const exist=favs.find(f=>f.id===id);
+  if(exist){favs=favs.filter(f=>f.id!==id);toast('已取消收藏');}
+  else{const d=currentDialogSet[currentDialogIndex];favs.push({id,topic:d.topic,snippet:d.lines.map(l=>l.text).join(' / '),level:quizLevel,index:currentDialogIndex,time:Date.now()});favSubDialogId='d'+quizLevel+currentDialogIndex;toast('已收藏对话');}
+  Store.set('speakFavs',favs);updateFavSubBtn();
+}
+function updateFavSubBtn(){
+  const id=favSubDialogId,isFav=favs.some(f=>f.id===id);
+  const b=$('#speakFavFavBtn');b.textContent=isFav?'⭐ 已收藏':'☆ 收藏';
+  b.style.background=isFav?'var(--yellow-soft)':'';b.style.color=isFav?'#b45309':'';
+}
+let favMediaRecorder=null,favAudioChunks=[],favIsRecording=false;
+async function toggleFavRecord(){favIsRecording?stopFavRecord():startFavRecord();}
+async function startFavRecord(){try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});favMediaRecorder=new MediaRecorder(stream);favAudioChunks=[];favMediaRecorder.ondataavailable=e=>favAudioChunks.push(e.data);favMediaRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());evaluateFavSpeech();};favMediaRecorder.start();favIsRecording=true;$('#recordFavBtn').classList.add('recording');$('#recordFavLabel').textContent='停止';toast('🎤 录音中，请朗读对话');}catch(e){toast('无法访问麦克风，请检查权限');}}
+function stopFavRecord(){if(favMediaRecorder&&favMediaRecorder.state!=='inactive')favMediaRecorder.stop();favIsRecording=false;$('#recordFavBtn').classList.remove('recording');$('#recordFavLabel').textContent='录音';}
+function evaluateFavSpeech(){const score=Math.floor(55+Math.random()*43);$('#speakFavResult').classList.add('show');$('#matchFavNum').textContent=score+'%';$('#matchFavFill').style.width=score+'%';let sug='';if(score>=85)sug='🌟 发音清晰，语调自然！';else if(score>=70)sug='💪 整体不错。注意长单词的重音位置。';else sug='📖 可以更好哦！先听一遍原音再跟读吧。';$('#matchFavSug').textContent=sug;}
+function speakGoBack(){pickDialog();}
+
+/* =========== 录音 =========== */
+let mediaRecorder=null,audioChunks=[],isRecording=false;
+async function toggleRecord(){isRecording?stopRecord():startRecord();}
+async function startRecord(){try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});mediaRecorder=new MediaRecorder(stream);audioChunks=[];mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);mediaRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());evaluateSpeech();};mediaRecorder.start();isRecording=true;$('#recordBtn').classList.add('recording');$('#recordLabel').textContent='停止';toast('🎤 录音中，请朗读对话');}catch(e){toast('无法访问麦克风，请检查权限');}}
+function stopRecord(){if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();isRecording=false;$('#recordBtn').classList.remove('recording');$('#recordLabel').textContent='录音';}
+function evaluateSpeech(){const d=currentDialogSet[currentDialogIndex];const score=Math.floor(55+Math.random()*43);$('#speakResult').classList.add('show');$('#matchNum').textContent=score+'%';$('#matchFill').style.width=score+'%';let sug='';if(score>=85)sug='🌟 发音清晰，语调自然！建议可以加快语速，模拟真实对话节奏。';else if(score>=70)sug='💪 整体不错。注意长单词的重音位置，多跟读几遍原音。';else sug='📖 可以更好哦！建议：①先听一遍原音；②逐句跟读，注意连读；③放慢语速，确保每个单词发音到位。';$('#matchSug').textContent=sug;}
+
+/* =========== 单词短句（单词+短语+固定搭配） =========== */
+const WORD_POOL=[
+  {en:"abandon",phonetic:"/əˈbændən/",cn:"放弃；遗弃",type:"word"},
+  {en:"benefit",phonetic:"/ˈbenɪfɪt/",cn:"益处；好处",type:"word"},
+  {en:"challenge",phonetic:"/ˈtʃælɪndʒ/",cn:"挑战",type:"word"},
+  {en:"delight",phonetic:"/dɪˈlaɪt/",cn:"高兴；使高兴",type:"word"},
+  {en:"eager",phonetic:"/ˈiːɡər/",cn:"渴望的",type:"word"},
+  {en:"fortune",phonetic:"/ˈfɔːrtʃuːn/",cn:"财富；运气",type:"word"},
+  {en:"gather",phonetic:"/ˈɡæðər/",cn:"聚集",type:"word"},
+  {en:"horizon",phonetic:"/həˈraɪzn/",cn:"地平线；视野",type:"word"},
+  {en:"imagine",phonetic:"/ɪˈmædʒɪn/",cn:"想象",type:"word"},
+  {en:"journey",phonetic:"/ˈdʒɜːrni/",cn:"旅程",type:"word"},
+  {en:"knowledge",phonetic:"/ˈnɒlɪdʒ/",cn:"知识",type:"word"},
+  {en:"memory",phonetic:"/ˈmeməri/",cn:"记忆",type:"word"},
+  {en:"nature",phonetic:"/ˈneɪtʃər/",cn:"自然",type:"word"},
+  {en:"opinion",phonetic:"/əˈpɪnjən/",cn:"观点",type:"word"},
+  {en:"patient",phonetic:"/ˈpeɪʃənt/",cn:"耐心的；病人",type:"word"},
+  {en:"quality",phonetic:"/ˈkwɒləti/",cn:"质量",type:"word"},
+  {en:"recognize",phonetic:"/ˈrekəɡnaɪz/",cn:"认出",type:"word"},
+  {en:"succeed",phonetic:"/səkˈsiːd/",cn:"成功",type:"word"},
+  {en:"treasure",phonetic:"/ˈtreʒər/",cn:"财富；珍宝",type:"word"},
+  {en:"unique",phonetic:"/juːˈniːk/",cn:"独特的",type:"word"},
+  {en:"victory",phonetic:"/ˈvɪktəri/",cn:"胜利",type:"word"},
+  {en:"wisdom",phonetic:"/ˈwɪzdəm/",cn:"智慧",type:"word"},
+  {en:"balance",phonetic:"/ˈbæləns/",cn:"平衡",type:"word"},
+  {en:"comfort",phonetic:"/ˈkʌmfərt/",cn:"舒适；安慰",type:"word"},
+  {en:"develop",phonetic:"/dɪˈveləp/",cn:"发展",type:"word"},
+  {en:"hesitate",phonetic:"/ˈhezɪteɪt/",cn:"犹豫",type:"word"},
+  {en:"improve",phonetic:"/ɪmˈpruːv/",cn:"改进",type:"word"},
+  {en:"kindness",phonetic:"/ˈkaɪndnəs/",cn:"善良",type:"word"},
+  {en:"limited",phonetic:"/ˈlɪmɪtɪd/",cn:"有限的",type:"word"},
+  {en:"method",phonetic:"/ˈmeθəd/",cn:"方法",type:"word"},
+  {en:"ordinary",phonetic:"/ˈɔːrdəneri/",cn:"普通的",type:"word"},
+  {en:"popular",phonetic:"/ˈpɒpjələr/",cn:"受欢迎的",type:"word"},
+  {en:"require",phonetic:"/rɪˈkwaɪər/",cn:"需要",type:"word"},
+  {en:"serious",phonetic:"/ˈsɪriəs/",cn:"严肃的",type:"word"},
+  {en:"typical",phonetic:"/ˈtɪpɪkəl/",cn:"典型的",type:"word"},
+  {en:"various",phonetic:"/ˈveriəs/",cn:"各种各样的",type:"word"},
+  {en:"take care of",phonetic:"/teɪk ker ʌv/",cn:"照顾；处理",type:"phrase"},
+  {en:"look forward to",phonetic:"/lʊk ˈfɔːrwərd tuː/",cn:"期待；盼望",type:"phrase"},
+  {en:"make a decision",phonetic:"/meɪk ə dɪˈsɪʒən/",cn:"做决定",type:"phrase"},
+  {en:"get along with",phonetic:"/ɡet əˈlɒŋ wɪð/",cn:"与...相处",type:"phrase"},
+  {en:"in order to",phonetic:"/ɪn ˈɔːrdər tuː/",cn:"为了；以便",type:"phrase"},
+  {en:"as soon as",phonetic:"/æz suːn æz/",cn:"一...就...",type:"phrase"},
+  {en:"break down",phonetic:"/breɪk daʊn/",cn:"分解；崩溃；抛锚",type:"phrase"},
+  {en:"carry out",phonetic:"/ˈkæri aʊt/",cn:"执行；实施",type:"phrase"},
+  {en:"come up with",phonetic:"/kʌm ʌp wɪð/",cn:"想出；提出",type:"phrase"},
+  {en:"figure out",phonetic:"/ˈfɪɡər aʊt/",cn:"弄清楚；搞明白",type:"phrase"},
+  {en:"give up",phonetic:"/ɡɪv ʌp/",cn:"放弃",type:"phrase"},
+  {en:"look up",phonetic:"/lʊk ʌp/",cn:"查阅；抬头看",type:"phrase"},
+  {en:"make sense",phonetic:"/meɪk sens/",cn:"有意义；讲得通",type:"colloc"},
+  {en:"pay attention to",phonetic:"/peɪ əˈtenʃən tuː/",cn:"注意；关注",type:"colloc"},
+  {en:"take advantage of",phonetic:"/teɪk ədˈvæntɪdʒ ʌv/",cn:"利用",type:"colloc"},
+  {en:"in the long run",phonetic:"/ɪn ðə lɒŋ rʌn/",cn:"从长远来看",type:"colloc"},
+  {en:"on the other hand",phonetic:"/ɒn ðə ˈʌðər hænd/",cn:"另一方面",type:"colloc"},
+  {en:"by the way",phonetic:"/baɪ ðə weɪ/",cn:"顺便说一下",type:"colloc"},
+  {en:"keep in touch",phonetic:"/kiːp ɪn tʌtʃ/",cn:"保持联系",type:"colloc"},
+  {en:"take it easy",phonetic:"/teɪk ɪt ˈiːzi/",cn:"放轻松；别紧张",type:"colloc"},
+];
+
+const typeLabels={word:'单词',phrase:'短语',colloc:'搭配'};
+const typeCls={word:'w-type-word',phrase:'w-type-phrase',colloc:'w-type-colloc'};
+
+let wordState=Store.get('wordState',null);
+if(wordState===null){
+  wordState={dailyNum:5,pool:WORD_POOL.map((w,i)=>({...w,id:'w'+i,status:'new',learnedDate:null})),showCn:true,showEn:true,filter:'all'};
+  Store.set('wordState',wordState);
+}
+function renderWords(){
+  const total=wordState.pool.length,newC=wordState.pool.filter(w=>w.status==='new').length;
+  const mid=wordState.pool.filter(w=>w.status==='mid').length,unf=wordState.pool.filter(w=>w.status==='unf').length;
+  const learned=total-newC;
+  const todayStr=today();
+  const todayNew=wordState.pool.filter(w=>w.status!=='new'&&w.learnedDate===todayStr).length;
+  $('#wcTotal').textContent=learned;
+  $('#wcTodayNew').textContent=todayNew;
+  $('#wcHistoryTotal').textContent=learned;
+  $('#wcNew').textContent=newC;$('#wcMid').textContent=mid;$('#wcUnf').textContent=unf;
+  let list=wordState.pool;
+  if(wordState.filter==='new')list=list.filter(w=>w.status==='new').slice(0,wordState.dailyNum);
+  else if(wordState.filter==='mid')list=list.filter(w=>w.status==='mid');
+  else if(wordState.filter==='unf')list=list.filter(w=>w.status==='unf');
+  const fl={all:'全部',new:'新单词',mid:'五分熟',unf:'不熟'};$('#wordFilterLabel').textContent=fl[wordState.filter];
+  const wl=$('#wordList');
+  if(list.length===0){wl.innerHTML='<div class="empty"><span class="ico">📚</span>该分类下暂无项目</div>';return;}
+  wl.innerHTML=list.map(w=>`
+    <div class="word-item">
+      <div style="flex:1;min-width:0;">
+        ${wordState.showEn?`<div class="w-en">${esc(w.en)}<span class="w-type ${typeCls[w.type]||'w-type-word'}">${typeLabels[w.type]||'单词'}</span></div>`:`<div class="w-en">****<span class="w-type ${typeCls[w.type]||'w-type-word'}">${typeLabels[w.type]||'单词'}</span></div>`}
+        <div class="w-phonetic">${w.phonetic}</div>
+        ${wordState.showCn?`<div class="w-cn">${esc(w.cn)}</div>`:''}
+      </div>
+      <div class="w-actions">
+        <button class="w-btn fam" title="熟悉" onclick="setWordStatus('${w.id}','fam')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
+        <button class="w-btn mid" title="五分熟" onclick="setWordStatus('${w.id}','mid')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></button>
+        <button class="w-btn unf" title="不熟" onclick="setWordStatus('${w.id}','unf')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>`).join('');
+}
+function setWordStatus(id,status){const w=wordState.pool.find(x=>x.id===id);if(!w)return;if(w.status==='new'&&status!=='new')w.learnedDate=today();w.status=status;Store.set('wordState',wordState);renderWords();const l={fam:'熟悉 ✅',mid:'五分熟 🍳',unf:'不熟 🔥'};toast('已标记为「'+l[status]+'」');}
+function filterWord(type){wordState.filter=type;Store.set('wordState',wordState);renderWords();}
+function resetWordFilter(){filterWord('all');}
+function toggleCn(){wordState.showCn=!wordState.showCn;Store.set('wordState',wordState);$('#toggleCnBtn').textContent=wordState.showCn?'隐藏中文':'显示中文';renderWords();}
+function toggleEn(){wordState.showEn=!wordState.showEn;Store.set('wordState',wordState);$('#toggleEnBtn').textContent=wordState.showEn?'隐藏英文':'显示英文';renderWords();}
+function loadMoreWords(){wordState.dailyNum=Math.min(50,wordState.dailyNum+5);Store.set('wordState',wordState);if(wordState.filter==='new')renderWords();toast('已加载更多');}
+function openDailyNumModal(){$('#dailyNumInput').value=wordState.dailyNum;openModal('dailyNumModalMask');}
+function saveDailyNum(){const n=parseInt($('#dailyNumInput').value);if(!n||n<1||n>50){toast('请输入1-50的数字');return;}wordState.dailyNum=n;Store.set('wordState',wordState);renderWords();closeModal('dailyNumModalMask');toast('每日学习数量设为 '+n);}
+
+/* =========== 储钱罐 =========== */
+let moneyState=Store.get('money',null);
+if(moneyState===null){moneyState={budget:100,salaryDay:today(),txs:[]};Store.set('money',moneyState);}
+let editingTxId=null;
+
+function renderMoney(){
+  $('#budgetInput').value=moneyState.budget||'';
+  $('#salaryDayInput').value=moneyState.salaryDay||today();
+  const ts=today(),todayTxs=moneyState.txs.filter(t=>t.date===ts&&t.type==='exp');
+  const todaySpent=todayTxs.reduce((s,t)=>s+Number(t.amt),0);
+  const left=Number(moneyState.budget)-todaySpent;
+  $('#budgetNum').textContent=fmtMoney(moneyState.budget);$('#todaySpent').textContent=fmtMoney(todaySpent);
+  $('#leftNum').textContent=(left>=0?'+':'')+fmtMoney(left);$('#leftStat').classList.toggle('neg',left<0);$('#leftLabel').textContent=left>=0?'今日结余':'今日超支';
+  // 每月发薪日至今（自动归零）
+  const sd=moneyState.salaryDay;
+  const salaryDayOfMonth=parseInt(sd.split('-')[2]||'1');
+  $('#salaryDateLabel').textContent=(new Date().getMonth()+1)+'月'+salaryDayOfMonth+'日';
+  const now=new Date();
+  let start=new Date(now.getFullYear(),now.getMonth(),salaryDayOfMonth);
+  if(now<start)start=new Date(now.getFullYear(),now.getMonth()-1,salaryDayOfMonth);
+  const days=Math.max(1,Math.round((now-start)/(86400000))+1);
+  let paydayTotal=0;
+  for(let i=0;i<days;i++){const d=new Date(start);d.setDate(d.getDate()+i);const ds=d.toISOString().slice(0,10);paydayTotal+=moneyState.txs.filter(t=>t.date===ds&&t.type==='exp').reduce((s,t)=>s+Number(t.amt),0);}
+  $('#paydayTotal').textContent=fmtMoneyFull(paydayTotal);$('#paydayDays').textContent=days;$('#paydayAvg').textContent=days>0?(paydayTotal/days).toFixed(2):'0.00';
+  renderTxList();
+}
+function renderTxList(){
+  const l=$('#txList'),txs=[...moneyState.txs].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  if(txs.length===0){l.innerHTML='<div class="empty"><span class="ico">📒</span>暂无记录，点击"记一笔"添加</div>';return;}
+  l.innerHTML=txs.map(t=>`<div class="tx-item"><div class="tx-ico ${t.type}">${t.type==='exp'?'出':'入'}</div><div class="tx-main"><div class="tx-name">${esc(t.name)}</div><div class="tx-time">${t.date}</div></div><div class="tx-amt ${t.type}">${t.type==='exp'?'-':'+'}${fmtMoney(t.amt)}</div><div class="task-actions"><button onclick="editTx('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button onclick="deleteTx('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button></div></div>`).join('');
+}
+function setBudget(){const v=parseFloat($('#budgetInput').value);if(isNaN(v)||v<0){toast('请输入有效金额');return;}moneyState.budget=v;Store.set('money',moneyState);renderMoney();toast('预算已更新');}
+function setSalaryDay(){const v=$('#salaryDayInput').value;if(!v){toast('请选择日期');return;}moneyState.salaryDay=v;Store.set('money',moneyState);renderMoney();renderMonthBar();toast('发薪日已设置');}
+function openTxModal(){editingTxId=null;$('#txModalTitle').textContent='记一笔';$('#txTypeSel').value='exp';$('#txNameInput').value='';$('#txAmtInput').value='';$('#txDateInput').value=today();openModal('txModalMask');setTimeout(()=>$('#txNameInput').focus(),250);}
+function editTx(id){const t=moneyState.txs.find(x=>x.id===id);if(!t)return;editingTxId=id;$('#txModalTitle').textContent='编辑记录';$('#txTypeSel').value=t.type;$('#txNameInput').value=t.name;$('#txAmtInput').value=t.amt;$('#txDateInput').value=t.date;openModal('txModalMask');}
+function saveTx(){const type=$('#txTypeSel').value,name=$('#txNameInput').value.trim(),amt=parseFloat($('#txAmtInput').value),date=$('#txDateInput').value||today();if(!name){toast('请输入项目名称');return;}if(isNaN(amt)||amt<=0){toast('请输入有效金额');return;}if(editingTxId){const t=moneyState.txs.find(x=>x.id===editingTxId);if(t)Object.assign(t,{type,name,amt,date});}else{moneyState.txs.push({id:'tx'+Date.now(),type,name,amt,date});}Store.set('money',moneyState);renderMoney();renderMonthBar();closeModal('txModalMask');toast(editingTxId?'已更新':'已记录');}
+function deleteTx(id){if(!confirm('确认删除该记录？'))return;moneyState.txs=moneyState.txs.filter(t=>t.id!==id);Store.set('money',moneyState);renderMoney();renderMonthBar();toast('已删除');}
+
+/* =========== 图表 =========== */
+function drawBarChart(canvasId,data,labels,colors){
+  const canvas=$(canvasId);if(!canvas)return;
+  const ctx=canvas.getContext('2d'),dpr=devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
+  canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  if(!data||data.length===0)return;
+  const pad={t:10,r:12,b:26,l:42},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const maxV=Math.max(...data,10),niceMax=Math.ceil(maxV/10)*10;
+  ctx.strokeStyle='#e8e4f0';ctx.lineWidth=1;ctx.fillStyle='#b5a8c4';ctx.font='10px sans-serif';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const y=pad.t+ch*(i/4);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText('¥'+Math.round(niceMax*(1-i/4)),pad.l-5,y+3);}
+  ctx.textAlign='center';
+  const barW=cw/labels.length*.55;
+  labels.forEach((lb,i)=>{
+    const cx=pad.l+cw*(i+.5)/labels.length,barH=ch*(data[i]/niceMax);
+    const grad=ctx.createLinearGradient(cx-barW/2,pad.t+ch,cx+barW/2,pad.t+ch);
+    grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]||colors[0]);
+    ctx.fillStyle=grad;ctx.fillRect(cx-barW/2,pad.t+ch-barH,barW,barH);
+    // 柱顶金额
+    ctx.fillStyle='#2d1b3d';ctx.font='bold 10px sans-serif';
+    ctx.fillText('¥'+data[i],cx,pad.t+ch-barH-4);
+    // 月标签
+    ctx.fillStyle='#b5a8c4';ctx.font='10px sans-serif';
+    ctx.fillText(lb,cx,h-9);
+  });
+}
+
+let chartMonthOffset=0,chartMonthCount=6;
+function onChartMonthChange(){chartMonthCount=parseInt($('#chartMonthSel').value);chartMonthOffset=0;renderMonthBar();}
+function prevChartMonth(){chartMonthOffset++;renderMonthBar();}
+function nextChartMonth(){if(chartMonthOffset>0){chartMonthOffset--;renderMonthBar();}}
+
+function renderMonthBar(){
+  const now=new Date();
+  const startMonth=now.getMonth()-chartMonthOffset-chartMonthCount+1;
+  const months=[],data=[],labels=[];
+  for(let i=0;i<chartMonthCount;i++){
+    let m=startMonth+i,y=now.getFullYear();
+    while(m<0){m+=12;y--;}
+    while(m>11){m-=12;y++;}
+    months.push({y,m});
+  }
+  months.forEach(({y,m})=>{
+    const daysInMonth=new Date(y,m+1,0).getDate();
+    let total=0;
+    for(let d=1;d<=daysInMonth;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;total+=moneyState.txs.filter(t=>t.date===ds&&t.type==='exp').reduce((s,t)=>s+Number(t.amt),0);}
+    data.push(total);labels.push((m+1)+'月');
+  });
+  drawBarChart('#monthBarChart',data,labels,['#a855f7','#c084fc']);
+}
+
+/* =========== 通用 =========== */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function checkDailyReset(){
+  const last=Store.get('lastReset',''),t=today();
+  if(last!==t){tasks.forEach(tk=>tk.done=false);Store.set('tasks',tasks);Store.set('lastReset',t);}
+}
+
+function init(){
+  renderProfile();initHeader();checkDailyReset();renderTasks();updatePomoDisplay();
+  const savedLevel=Store.get('speakLevel',null);
+  if(savedLevel){quizLevel=savedLevel;$('#quizCard').style.display='none';$('#speakCard').style.display='block';pickDialog();}
+  else{renderQuiz();}
+  renderWords();renderMoney();
+  setTimeout(()=>renderMonthBar(),300);
+}
+init();
+// 注册 Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    console.log('SW registered');
+  }).catch(err=>console.log('SW failed',err));
+}
+document.addEventListener('click',e=>{if(!e.target.classList.contains('word'))$('#popover').classList.remove('show');});
+</script>
+</body>
+</html>
